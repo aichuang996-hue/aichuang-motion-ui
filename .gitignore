@@ -1,0 +1,29 @@
+# Local settings and build tools
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.*
+*.pem
+*.key
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+# Rendered media, multi-track exports, test runs and optional model files
+*.mp4
+*.mov
+*.zip
+*.work/
+preview/
+split/
+成片/
+音轨/
+配乐与音效/
+tests/output/
+tools/separation/model/
+tools/separation/iso/
+tools/separation/audiolib/
+*.log
+.ruff_cache/

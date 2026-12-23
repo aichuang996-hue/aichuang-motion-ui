@@ -1,0 +1,14 @@
+{
+  "name": "aichuang-motion-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI闯 · 16 种浮光 UI、10 种滑块、同步音轨及 4K60 演示渲染",
+  "scripts": {
+    "test": "node tests/player.cjs",
+    "preview": "node export4k.cjs --preview preview 88 330 961 1831 2460 3667 3812",
+    "markers": "node markers.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

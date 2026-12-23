@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08070b">
+<title>AI闯 · 原声踩点 · 浮光与滑块</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <div class="wordmark"><svg id="logo" aria-hidden="true" viewBox="-21 -21 42 42"></svg>AI闯</div>
+  <nav class="switcher" aria-label="动效系列">
+    <button id="tabGlow" aria-pressed="true">浮光 UI <small>16</small></button>
+    <button id="tabSlide" aria-pressed="false">滑块 UI <small>10</small></button>
+  </nav>
+  <div class="tools">
+    <button id="listen" class="icon" aria-label="开启触控音效"></button>
+    <button id="expand" class="icon" aria-label="全屏" data-icon="full"></button>
+    <button id="show"><i data-icon="play"></i><span>原声演示</span></button>
+  </div>
+</header>
+<main>
+  <section id="glow" aria-label="浮光组件">
+    <div class="space">
+      <ag-stage id="stage" palette="rose">
+        <div class="board art">
+          <ag-picker id="picker" value="Poland"></ag-picker>
+          <ag-slider id="light" value="72"></ag-slider>
+          <ag-switches id="settings"></ag-switches>
+          <ag-player id="player" value="flower"></ag-player>
+          <ag-motifs id="forms" value="flower"></ag-motifs>
+          <ag-calendar id="calendar"></ag-calendar>
+          <ag-segment id="format" value="4:3"></ag-segment>
+          <ag-export id="save"></ag-export>
+          <ag-heart id="heart"></ag-heart>
+        </div>
+        <div class="board focus" hidden>
+          <ag-input id="field"></ag-input>
+          <ag-checklist id="tasks"></ag-checklist>
+          <ag-progress id="progress"></ag-progress>
+          <ag-timer id="timer" value="1500"></ag-timer>
+          <ag-stepper id="minutes" value="25"></ag-stepper>
+          <ag-segment id="presets" options="专注|短休息|长休息" value="专注" label="计时模式"></ag-segment>
+          <ag-clock id="city" value="Europe/Warsaw"></ag-clock>
+          <ag-select id="places" value="Poland"></ag-select>
+          <ag-switches id="hourFormat" options="24 小时制" icon="clock" value="1"></ag-switches>
+        </div>
+        <div class="board wake" hidden>
+          <div id="alarm"></div>
+          <div id="dial"></div>
+          <ag-player id="wakePlayer" value="flower"></ag-player>
+        </div>
+      </ag-stage>
+      <div class="singleBar" hidden>
+        <button class="icon" aria-label="上一个控件" id="prevOne" data-icon="prev"></button>
+        <button id="oneName"></button>
+        <button class="icon" aria-label="下一个控件" id="nextOne" data-icon="next"></button>
+      </div>
+    </div>
+    <div class="dock">
+      <nav class="views" aria-label="浮光视图">
+        <button data-mode="0" aria-pressed="true"><i data-icon="spark"></i>光影</button>
+        <button data-mode="1"><i data-icon="timer"></i>专注</button>
+        <button data-mode="2"><i data-icon="rise"></i>唤醒</button>
+        <button id="browse" aria-haspopup="dialog"><i data-icon="grid"></i>单件</button>
+      </nav>
+      <div id="colors" role="group" aria-label="光色"></div>
+    </div>
+  </section>
+  <section id="sliders" hidden aria-label="滑块组件">
+    <div class="preview">
+      <div class="paper"><canvas id="control" width="1200" height="900"></canvas></div>
+      <div class="caption">
+        <div><h1 id="slideTitle"></h1><p id="hint"></p></div>
+        <div class="controls">
+          <button id="reset" aria-label="还原初始值" class="icon" data-icon="reset"></button>
+          <button id="loop" aria-label="循环演示当前滑块" class="icon" data-icon="play"></button>
+        </div>
+      </div>
+    </div>
+    <nav id="strip" aria-label="选择滑块"></nav>
+  </section>
+</main>
+<dialog id="catalog" aria-labelledby="listing">
+  <div class="dialogBar"><h2 id="listing">浮光单件</h2><button id="dismiss" class="icon" data-icon="close" aria-label="关闭"></button></div>
+  <div id="items"></div>
+</dialog>
+<dialog id="theater" aria-label="实时动效演示">
+  <div class="screen">
+    <div id="scene" inert></div>
+    <canvas id="fx" width="1200" height="900"></canvas>
+    <canvas id="film" width="1440" height="1080"></canvas>
+  </div>
+  <div class="topline">
+    <span id="now"></span>
+    <div class="mix">
+      <button id="sfx" aria-pressed="true" title="切换从原声分离的操作音，关闭可单听配乐">音效</button>
+      <button id="bgm" aria-pressed="true" title="切换配乐">配乐</button>
+    </div>
+    <button id="quit" class="icon" data-icon="close" aria-label="退出演示"></button>
+  </div>
+  <div class="transport">
+    <button id="pause" class="icon" data-icon="pause" aria-label="暂停"></button>
+    <output id="elapsed"></output>
+    <input id="seek" type="range" aria-label="演示进度" min="0" step="0.01" value="0">
+    <output id="duration"></output>
+    <button id="try" title="退出演示，操作当前效果">试一试<i data-icon="go"></i></button>
+  </div>
+</dialog>
+<output id="message" role="status" aria-live="polite"></output>
+<script>/*APP*/</script>
+</body>
+</html>

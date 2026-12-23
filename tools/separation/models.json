@@ -1,0 +1,10 @@
+{
+  "DBS-TIGER-DnR": {
+    "config.json": "c7f7893323e78f9b99747a13090558a13c4f4b77383a38acb9979709fd04d1d8",
+    "model.safetensors": "3d8205743f2a6f5a6704f5d4104d7cf5bf7bf02dab2fd728da31f4c69225cadb"
+  },
+  "DBS-BSRNN-DnR": {
+    "config.json": "57055e2b71913d98a4e1ed426b71617f0dfc372901cc5a8a3bc4a5c69415043e",
+    "model.safetensors": "26290f93e7b501113325e922e7b0c18edca944634e6b9be39856a55204628405"
+  }
+}
