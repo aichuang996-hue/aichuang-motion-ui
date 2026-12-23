@@ -1,5 +1,6 @@
 """离线打包。仅需 Python 3，使用 UTF-8，可从任意目录运行。"""
 from pathlib import Path
+from share import assemble
 import json
 root=Path(__file__).resolve().parent
 def read(f):
@@ -28,10 +29,11 @@ def pack():
     code+=['(()=>{\n"use strict";']+transport_js()
     for name in ('instruments','corner','main','layers','reel'):
         code.append(read('src/'+name+'.js'))
-    code+=['})();']
+    share_css, share_js = assemble.parts('gallery')
+    code += [share_js, '})();']
     scripts='\n'.join(code)
     assert '</script' not in scripts.lower()
-    html=read('src/shell.html').replace('/*CSS*/',read('src/style.css')+'\n'+read('src/corner.css')).replace('/*APP*/','/*\n'+read('LICENSE.txt')+'\n*/\n'+scripts)
+    html=read('src/shell.html').replace('/*CSS*/',read('src/style.css')+'\n'+read('src/corner.css')+'\n'+share_css).replace('/*APP*/','/*\n'+read('LICENSE.txt')+'\n*/\n'+scripts)
     (root/'index.html').write_text(html+'\n', encoding='utf-8')
     print('index.html',len(html.encode('utf-8')))
 
@@ -54,13 +56,16 @@ def singles():
 <ag-stage palette="{palette}" focused>{tag}</ag-stage><button id="listen" style="font:inherit;cursor:pointer;color:#e9e3ef;background:#1d1921;border:1px solid #ffffff2b;border-radius:22px;position:fixed;right:18px;top:18px;padding:8px 16px;z-index:3"></button><output aria-live="polite"></output>
 <script>{js}</script>
 </body></html>'''
+        doc=assemble.single(doc,'浮光',name,name[3:])
         (glow/(name+'.html')).write_text(doc, encoding='utf8')
     for c in json.loads(read('src/cues.json')):
         bundle='\n'.join([notice,'window.SLIDER_DEMO='+json.dumps(c,ensure_ascii=False)+';',slider_js(c['key'])]+audio_js()+['(()=>{']+transport_js()+[read('src/corner.js'),read('src/slide-viewer.js'),'})();'])
         html=read('src/slider.html').replace('{{help}}',escape(c['help'])).replace('{{name}}',escape(c['name']))
         theme='dark' if c['id'] in (3,5,9) else 'light'
         html=html.replace('{{theme}}',theme).replace('{{style}}',read('vendor/viewer.css')+'\n'+read('src/corner.css')).replace('{{bundle}}',bundle)
-        (slide/('{:02}-{}.html'.format(c['id'],c['name']))).write_text(html,encoding='utf8')
+        stem='{:02}-{}'.format(c['id'],c['name'])
+        html=assemble.single(html,'滑块',stem,c['name'])
+        (slide/(stem+'.html')).write_text(html,encoding='utf8')
     print('已生成 16 个浮光单件与 10 个滑块单件。')
 
 if __name__=='__main__':

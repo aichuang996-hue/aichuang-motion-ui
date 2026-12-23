@@ -1,0 +1,31 @@
+.src-filebar { justify-content: center; }
+main > .src-filebar { margin-top: 3px; }
+body.light .src-filebar {
+  --src-fg: #293244;
+  --src-bg: #ffffffac;
+  --src-over: #e0e6f2;
+  --src-edge: #18264a22;
+  --src-accent: #2257c6;
+}
+body.light .src-filebar .src-action[data-state=done] { color: #08794e; }
+body.dark .src-filebar { --src-accent: #b6d9ff; }
+body.src-glass-page { box-sizing: border-box; padding: 83px 0 133px; }
+.src-glass-page .src-filebar {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  padding: 6px;
+  border-radius: 30px;
+  border: 1px solid #ffffff17;
+  background: #151419fa;
+  box-shadow: 0 10px 25px #0003;
+}
+.src-glass-page output { bottom: max(91px, calc(74px + env(safe-area-inset-bottom))); }
+body.src-glass-page .src-status { bottom: max(97px, calc(81px + env(safe-area-inset-bottom))); }
+@media (min-height: 620px) and (min-width: 651px) {
+  body:not(.collection) main:has(.src-filebar) > * { width: min(100%, max(348px, calc((100svh - 254px) * 4 / 3)), 960px); }
+}
+@media (max-height: 550px) {
+  .src-glass-page .src-filebar { position: static; margin: 24px auto 0; }
+  .src-glass-page output { position: static; margin-top: 8px; }
+  body.src-glass-page { padding-bottom: 16px; }
+}

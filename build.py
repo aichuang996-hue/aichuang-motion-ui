@@ -1,5 +1,6 @@
 """离线打包。仅需 Python 3，使用 UTF-8，可从任意目录运行。"""
 from pathlib import Path
+from synth.share import assemble
 import json
 root=Path(__file__).resolve().parent
 def read(f):
@@ -37,10 +38,11 @@ def pack():
     code+=['(()=>{\n"use strict";']+transport_js()
     for name in ('instruments','corner','tempo','main','layers','reel','accents','glow-shots','slider-shots'):
         code.append(read('src/'+name+'.js'))
-    code+=['})();']
+    share_css, share_js = assemble.parts('gallery')
+    code += [share_js, '})();']
     scripts='\n'.join(code)
     assert '</script' not in scripts.lower()
-    html=read('src/shell.html').replace('/*CSS*/',read('src/style.css')+'\n'+read('src/corner.css')).replace('/*APP*/','/*\n'+read('LICENSE.txt')+'\n*/\n'+scripts)
+    html=read('src/shell.html').replace('/*CSS*/',read('src/style.css')+'\n'+read('src/corner.css')+'\n'+share_css).replace('/*APP*/','/*\n'+read('LICENSE.txt')+'\n*/\n'+scripts)
     (root/'index.html').write_text(html+'\n', encoding='utf-8')
     print('index.html',len(html.encode('utf-8')))
 

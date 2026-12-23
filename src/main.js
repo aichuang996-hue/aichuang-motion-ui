@@ -128,6 +128,7 @@ function showBoard(n,index=single){
   $('oneName').innerHTML='<small>'+two(single+1)+'</small>'+names[single]+icon('down');
   if(page!==0||n===3&&single!==3&&single!==4)player.pause();if(page!==2)wakePlayer.pause();
   if(page===1)city.refreshTime();
+  sourceUI?.board();
   stage.refresh();fadeIn(stage);scrollTo(0,0);
 }
 modeButtons.forEach((b,i)=>b.onclick=()=>showBoard(i));
@@ -135,9 +136,13 @@ const items=names.map((name,i)=>{
   const b=document.createElement('button');b.innerHTML='<small>'+two(i+1)+'</small>'+name;
   b.onclick=()=>{$('catalog').close();showBoard(3,i)};$('items').append(b);return b;
 });
-$('browse').onclick=$('oneName').onclick=()=>{
-  items.forEach((b,i)=>pressed(b,mode===3&&i===single));$('catalog').showModal();
-};
+function openCatalog(){
+  const index=mode===3?single:sourceUI?.current();
+  items.forEach((b,i)=>pressed(b,i===index));
+  $('catalog').showModal();
+  if(index!=null)items[index].scrollIntoView({block:'nearest'});
+}
+$('browse').onclick=$('oneName').onclick=openCatalog;
 $('dismiss').onclick=()=>$('catalog').close();
 $('catalog').onclick=e=>{
   const d=$('catalog'),r=d.getBoundingClientRect();
@@ -150,6 +155,7 @@ let mounted,loopRAF=0,sample,looping=false,thumbsReady=false;
 const loopMark=aiChuangMark(canvas.parentNode);loopMark.node.hidden=true;
 const saved=[],thumbs=clips.map((c,i)=>{
   const b=document.createElement('button');
+  b.className='slide-thumb';
   b.innerHTML='<canvas aria-hidden="true" width="480" height="360"></canvas><span><small>'+two(i+1)+'</small>'+c.name+'</span>';
   b.onclick=()=>{
     switchSlide(i);
@@ -174,6 +180,7 @@ function switchSlide(i){
   slide=mod(i,clips.length);const c=clips[slide];sample=undefined;
   $('slideTitle').innerHTML='<span>'+two(slide+1)+'</span>'+c.name;
   $('hint').textContent=c.help;
+  sourceUI?.slider(slide);
   thumbs.forEach((b,n)=>pressed(b,n===slide));
   mounted=kit(slide).mount(canvas,{
     labels:false,value:saved[slide],
@@ -228,6 +235,7 @@ document.addEventListener('keydown',e=>{
     if(series)switchSlide(slide+d);else if(mode===3)showBoard(3,single+d);
   }else if(e.key.toLowerCase()==='f')$('expand').click();
 });
+const sourceUI=/^https?:$/.test(location.protocol)?installSourceUI('./synth/单件/'):null;
 showBoard(0);
 // 手动界面使用短小的转场与触点声，放映时由两条同步音轨接管声音。
 document.addEventListener('click',e=>{

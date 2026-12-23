@@ -1,7 +1,155 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI闯 · 浮光 · 11-待办清单</title><style>body{margin:0;min-height:100svh;display:grid;place-items:center;overflow-x:clip;background:radial-gradient(#1e1820 .87px,transparent 1.13px) center/21px 21px,#060508;color:#efeaf1;font:15px Arial,"Microsoft YaHei",sans-serif}
-    ag-stage{display:block;width:min(84vw,486px)}ag-stage>*{margin:auto}output{position:fixed;bottom:8%;width:min(80vw,470px);overflow-wrap:anywhere;text-align:center}</style></head><body>
+    ag-stage{display:block;width:min(84vw,486px)}ag-stage>*{margin:auto}output{position:fixed;bottom:8%;width:min(80vw,470px);overflow-wrap:anywhere;text-align:center}</style><style>/* Source controls are also used on the individual component pages. */
+.src-actions {
+  --src-accent: var(--accent, #ff8bc3);
+  --src-fg: #eeeaf3;
+  --src-edge: #ffffff22;
+  --src-bg: #ffffff09;
+  --src-over: #ffffff15;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--src-fg);
+  font: 500 13px/1.3 -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.src-actions .src-action, .src-manual footer button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  font: inherit;
+  color: inherit;
+  min-width: 104px;
+  height: 39px;
+  padding: 0 13px;
+  margin: 0;
+  border-radius: 24px;
+  background: var(--src-bg);
+  border: 1px solid var(--src-edge);
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  touch-action: manipulation;
+  transition: background .16s, color .16s, border-color .16s, scale .16s;
+}
+.src-actions svg, .src-target svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+.src-actions .src-download {
+  color: var(--src-accent);
+  background: color-mix(in srgb, var(--src-accent) 9%, transparent);
+  border-color: color-mix(in srgb, var(--src-accent) 24%, transparent);
+}
+.src-action:focus-visible, .src-manual :focus-visible {
+  outline: 2px solid var(--src-accent, #ff8bc3);
+  outline-offset: 2px;
+}
+.src-actions .src-action:active { scale: .955; }
+@media (hover: hover) {
+  .src-actions .src-action:hover { background: var(--src-over); }
+  .src-actions .src-download:hover { background: color-mix(in srgb, var(--src-accent) 18%, transparent); }
+}
+.src-action[data-state=busy] { cursor: progress; opacity: .76; }
+.src-action[data-state=done] { color: #65eabb; }
+.src-buffer { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; font-size: 16px; pointer-events: none; }
+.src-status {
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 101;
+  bottom: max(32px, env(safe-area-inset-bottom));
+  left: 50%;
+  width: max-content;
+  max-width: 92vw;
+  font: 500 14px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  text-align: center;
+  padding: 11px 18px;
+  color: #fff;
+  background: #28262ff7;
+  border-radius: 22px;
+  border: 1px solid #ffffff24;
+  box-shadow: 0 6px 24px #0005;
+  transform: translate(-50%, 8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .18s, opacity .18s;
+}
+.src-status.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.src-status.is-error { color: #ffd7dd; }
+.src-manual {
+  color-scheme: dark;
+  width: min(92vw, 620px);
+  box-sizing: border-box;
+  padding: 22px;
+  color: #eeeaf3;
+  background: #19181e;
+  border: 1px solid #ffffff25;
+  border-radius: 24px;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.src-manual::backdrop { background: #040309b5; backdrop-filter: blur(10px); }
+.src-manual h2 { font-size: 18px; margin: 0; }
+.src-manual p { margin: 8px 0 16px; color: #bbb9c3; text-align: left; }
+.src-manual textarea {
+  border: 1px solid #ffffff26;
+  background: #0c0c10;
+  border-radius: 12px;
+  color: #f3e9ee;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  height: min(45dvh, 320px);
+  resize: vertical;
+  padding: 14px;
+  font: 16px/1.5 Consolas, monospace;
+}
+.src-manual footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.src-manual footer button { background: #ffffff15; border: 1px solid #ffffff20; }
+.src-manual footer button:last-child { color: #17151a; background: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .src-status, .src-actions .src-action { transition: none; }
+  .src-actions .src-action:active { scale: 1; }
+}
+.src-filebar { justify-content: center; }
+main > .src-filebar { margin-top: 3px; }
+body.light .src-filebar {
+  --src-fg: #293244;
+  --src-bg: #ffffffac;
+  --src-over: #e0e6f2;
+  --src-edge: #18264a22;
+  --src-accent: #2257c6;
+}
+body.light .src-filebar .src-action[data-state=done] { color: #08794e; }
+body.dark .src-filebar { --src-accent: #b6d9ff; }
+body.src-glass-page { box-sizing: border-box; padding: 83px 0 133px; }
+.src-glass-page .src-filebar {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  padding: 6px;
+  border-radius: 30px;
+  border: 1px solid #ffffff17;
+  background: #151419fa;
+  box-shadow: 0 10px 25px #0003;
+}
+.src-glass-page output { bottom: max(91px, calc(74px + env(safe-area-inset-bottom))); }
+body.src-glass-page .src-status { bottom: max(97px, calc(81px + env(safe-area-inset-bottom))); }
+@media (min-height: 620px) and (min-width: 651px) {
+  body:not(.collection) main:has(.src-filebar) > * { width: min(100%, max(348px, calc((100svh - 254px) * 4 / 3)), 960px); }
+}
+@media (max-height: 550px) {
+  .src-glass-page .src-filebar { position: static; margin: 24px auto 0; }
+  .src-glass-page output { position: static; margin-top: 8px; }
+  body.src-glass-page { padding-bottom: 16px; }
+}</style></head><body>
 <ag-stage palette="iris" focused><ag-checklist style="width:min(100%,360px)" value="1|0|0|0" items="[&quot;整理灵感板&quot;,&quot;画一组图标&quot;,&quot;试录开场&quot;,&quot;给短片配乐&quot;]"></ag-checklist></ag-stage><button id="listen" style="font:inherit;cursor:pointer;color:#e9e3ef;background:#1d1921;border:1px solid #ffffff2b;border-radius:22px;position:fixed;right:18px;top:18px;padding:8px 16px;z-index:3"></button><output aria-live="polite"></output>
 <script>/*
 MIT License
@@ -2351,4 +2499,209 @@ switch(el.localName){
   }
 }
 })()</script>
+
+<script>
+(() => {
+if (!/^https?:$/.test(location.protocol)) return;
+// The hosted pages share the same native download link and copy the same HTML.
+// Never serialize the running DOM. It contains live canvas state and user input.
+function createSourceTools() {
+  const svg = path => '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>';
+  const icons = {
+    copy: svg('<rect x="8" y="8" width="12.5" height="13" rx="3"/><path d="M15.5 5V4.5a2 2 0 0 0-2-2h-9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2H5"/>'),
+    download: svg('<path d="M12 3v12m-5-5 5 5 5-5M3.5 15.5V18a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-2.5"/>'),
+    done: svg('<path d="m4 12 5 5L20 6"/>'),
+    arrow: svg('<path d="m6 9 6 6 6-6"/>')
+  };
+  const message = document.createElement('div');
+  message.className = 'src-status';
+  message.setAttribute('role', 'status');
+  message.setAttribute('aria-live', 'polite');
+  message.setAttribute('aria-atomic', 'true');
+  document.body.append(message);
+  let timer;
+  function notify(text, error = false) {
+    const host = document.querySelector('dialog[open]') || document.body;
+    if (message.parentNode !== host) host.append(message);
+    message.classList.toggle('is-error', error);
+    message.textContent = text;
+    message.classList.add('is-visible');
+    clearTimeout(timer);
+    timer = setTimeout(() => message.classList.remove('is-visible'), error ? 4500 : 2350);
+  }
+
+  // Keep only a few recent sources. A failed fetch never poisons a later retry.
+  const recent = new Map();
+  function load(item) {
+    if (recent.has(item.url)) return recent.get(item.url);
+    const request = (async () => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 18000);
+      try {
+        const response = await fetch(item.url, {signal: controller.signal, mode: 'same-origin'});
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const html = await response.text();
+        const title = html.match(/<title>([^<]*)<\/title>/i)?.[1] || '';
+        if (!/^\s*<!doctype html>/i.test(html) || !title.includes(item.name) ||
+            !html.includes('AI闯') || !html.includes(item.signature) ||
+            !/<\/html>\s*$/i.test(html) || /<dialog\b[^>]*\bid=["']theater["']/i.test(html)) {
+          throw new Error('Unexpected component document');
+        }
+        return html;
+      } finally {
+        clearTimeout(timeout);
+      }
+    })();
+    recent.set(item.url, request);
+    if (recent.size > 4) recent.delete(recent.keys().next().value);
+    request.catch(() => { if (recent.get(item.url) === request) recent.delete(item.url); });
+    return request;
+  }
+
+  function textBox(code) {
+    const field = document.createElement('textarea');
+    field.readOnly = true;
+    field.spellcheck = false;
+    field.wrap = 'off';
+    field.setAttribute('aria-label', '完整 HTML 源码');
+    field.value = code;
+    return field;
+  }
+  function select(field) {
+    field.focus({preventScroll: true});
+    field.select();
+    field.setSelectionRange(0, field.value.length);
+  }
+  function legacyCopy(code) {
+    const previous = document.activeElement;
+    const field = textBox(code);
+    field.className = 'src-buffer';
+    (document.querySelector('dialog[open]') || document.body).append(field);
+    try {
+      select(field);
+      return document.execCommand('copy') === true;
+    } catch {
+      return false;
+    } finally {
+      field.remove();
+      previous?.focus({preventScroll: true});
+    }
+  }
+  function manualCopy(item, code) {
+    const box = document.createElement('dialog');
+    box.className = 'src-manual';
+    box.setAttribute('aria-label', '手动复制 ' + item.name);
+    const field = textBox(code);
+    box.innerHTML = '<h2></h2><p>浏览器未允许自动复制。长按选中的代码，或按 Ctrl / ⌘ + C 复制。</p>' +
+      '<footer><button type="button">全选代码</button><button type="button">完成</button></footer>';
+    box.querySelector('h2').textContent = item.file;
+    box.querySelector('footer').before(field);
+    const [again, close] = box.querySelectorAll('button');
+    again.onclick = () => select(field);
+    close.onclick = () => box.close();
+    box.onclose = () => box.remove();
+    box.addEventListener('keydown', event => event.stopPropagation());
+    document.body.append(box);
+    box.showModal();
+    select(field);
+  }
+  async function copy(item) {
+    // Start Clipboard.write inside the original tap. Safari may revoke the
+    // gesture before an awaited network request completes.
+    const code = load(item);
+    try {
+      if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+        const blob = code.then(text => new Blob([text], {type: 'text/plain'}));
+        blob.catch(() => {}); // A denied permission may reject before the fetch.
+        await navigator.clipboard.write([new ClipboardItem({'text/plain': blob})]);
+        return true;
+      }
+    } catch { /* Older WebKit and restricted WebViews can still use the fallbacks. */ }
+    const text = await code;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch { /* Try the selection-based clipboard. */ }
+    if (legacyCopy(text)) return true;
+    manualCopy(item, text);
+    return false;
+  }
+
+  function pair(first, variant = '') {
+    const group = document.createElement('div');
+    group.className = ('src-actions ' + variant).trim();
+    group.setAttribute('role', 'group');
+    group.innerHTML = '<button class="src-action src-copy" type="button">' + icons.copy +
+      '<span>复制代码</span></button><a class="src-action src-download">' + icons.download +
+      '<span>下载源码</span></a>';
+    const button = group.querySelector('button');
+    const link = group.querySelector('a');
+    let current, reset, revision = 0;
+    function state(which = '') {
+      clearTimeout(reset);
+      button.dataset.state = which;
+      button.setAttribute('aria-busy', String(which === 'busy'));
+      button.innerHTML = (which === 'done' ? icons.done : icons.copy) +
+        '<span>' + (which === 'busy' ? '读取中' : which === 'done' ? '已复制' : '复制代码') + '</span>';
+    }
+    function set(item) {
+      if (current === item) return;
+      revision++;
+      current = item;
+      group.dataset.file = item.file;
+      group.setAttribute('aria-label', item.name + ' 源码');
+      link.href = item.url;
+      link.download = item.file;
+      for (const [el, verb] of [[button, '复制代码'], [link, '下载源码']]) {
+        el.title = verb + ' · ' + item.file;
+        el.setAttribute('aria-label', verb + ' · ' + item.name);
+      }
+      state();
+    }
+    button.onclick = async () => {
+      if (button.dataset.state === 'busy') return;
+      const item = current, started = revision;
+      state('busy');
+      try {
+        const ok = await copy(item);
+        if (ok) notify('已复制「' + item.name + '」完整 HTML');
+        if (started !== revision) return;
+        state(ok ? 'done' : '');
+        if (ok) reset = setTimeout(() => state(), 1800);
+      } catch {
+        if (started === revision) state();
+        notify('未能读取「' + item.name + '」，请重试或直接下载源码', true);
+      }
+    };
+    // A real same-origin link preserves native downloads and long-press menus.
+    link.onclick = () => notify('下载文件 · ' + current.file);
+    set(first);
+    return {node: group, set};
+  }
+  return {pair, arrow: icons.arrow};
+}
+// Show source controls on the hosted component page only. Opening a downloaded
+// HTML file directly leaves the standalone effect and its controls unchanged.
+function installSingleSource(item) {
+  // Reusing a saved component on a different website should not add gallery UI.
+  if (!location.pathname.includes('/' + encodeURIComponent('单件') + '/')) return;
+  const page = new URL(location.href);
+  page.hash = '';
+  page.search = '';
+  const tools = createSourceTools();
+  const bar = tools.pair({...item, url: page.href}).node;
+  bar.classList.add('src-filebar');
+  if (item.signature === '<ag-stage ') {
+    document.body.classList.add('src-glass-page');
+    document.body.append(bar);
+  } else {
+    document.querySelector('main').append(bar);
+  }
+}
+installSingleSource({"name": "待办清单", "file": "11-待办清单.html", "signature": "<ag-stage "});
+})();
+</script>
 </body></html>

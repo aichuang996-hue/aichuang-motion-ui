@@ -79,9 +79,9 @@ body:has(dialog[open]){overflow:hidden}
 h1,h2,p{margin:0}
 h2{font-size:19px;font-weight:500}
 #items{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:16px}
-#items button{background:#ffffff06;justify-content:flex-start;gap:13px;font-size:14px;padding:0 16px;height:48px;border-radius:12px}
+#items .src-preview,#items > button{background:#ffffff06;justify-content:flex-start;gap:13px;font-size:14px;padding:0 16px;height:48px;border-radius:12px}
 #items small{color:var(--accent);background:none;padding:0}
-#items button:hover,#items button[aria-pressed=true]{background:rgb(var(--tint)/.12)}
+#items .src-preview:hover,#items > button:hover,#items > button[aria-pressed=true]{background:rgb(var(--tint)/.12)}
 #message{position:fixed;left:50%;bottom:15svh;transform:translate(-50%,6px);opacity:0;pointer-events:none;transition:all .23s;border-radius:24px;background:#2b2931ee;border:1px solid #ffffff20;padding:12px 22px;font-size:14px;z-index:10;white-space:nowrap}
 #message.pop{opacity:1;transform:translate(-50%,0)}
 #sliders{margin:auto;min-height:calc(100svh - var(--top));display:grid;grid-template-columns:1.54fr 1fr;align-content:center;gap:3.1%;width:min(89vw,1280px,max(910px,calc((100svh - 240px)*2.22)));padding:28px 0 62px}
@@ -96,13 +96,13 @@ h1 span{color:var(--accent);font-size:15px;margin-right:10px;font-variant-numeri
 .controls{gap:10px}
 .controls button{border:1px solid #ffffff20}
 #strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,1fr);gap:14px}
-#strip button{position:relative;overflow:hidden;border-radius:17px;display:block;background:#141318;box-shadow:0 0 0 1px #ffffff0c}
+#strip .slide-thumb{position:relative;overflow:hidden;border-radius:17px;display:block;background:#141318;box-shadow:0 0 0 1px #ffffff0c}
 #strip canvas{width:100%;position:absolute;top:36%;left:50%;transform:translate(-50%,-48%);pointer-events:none}
-#strip span{display:flex;position:absolute;bottom:0;left:0;right:0;height:32px;align-items:center;justify-content:center;font-size:13px;gap:8px;background:#17161b}
+#strip .slide-thumb span{display:flex;position:absolute;bottom:0;left:0;right:0;height:32px;align-items:center;justify-content:center;font-size:13px;gap:8px;background:#17161b}
 #strip small{background:none;padding:0}
-#strip button[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent),0 0 24px rgb(var(--tint)/.16)}
-#strip button[aria-pressed=true] span{color:var(--accent)}
-#strip button:hover{scale:1.02}
+#strip .slide-thumb[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent),0 0 24px rgb(var(--tint)/.16)}
+#strip .slide-thumb[aria-pressed=true] span{color:var(--accent)}
+#strip .slide-thumb:hover{scale:1.02}
 /* 滚轮与光色旋钮 */
 .alarm,.dial{position:relative;container-type:inline-size;aspect-ratio:1;border-radius:13%;isolation:isolate;color:white;user-select:none;background:radial-gradient(ellipse at 78% 110%,rgb(var(--tint)/.47),transparent 65%),linear-gradient(145deg,#131017,#0b080e 55%,rgb(var(--tint)/.19));box-shadow:inset 1px 2px 3px #ffeff94d,inset -1px -2px 6px rgb(var(--tint)/.2),inset 0 0 25px #fff1,0 18px 60px -20px rgb(var(--tint)/.54)}
 .alarm{overflow:hidden}
@@ -162,7 +162,7 @@ h1 span{color:var(--accent);font-size:15px;margin-right:10px;font-variant-numeri
   .wake #wakePlayer{grid-column:1/3;justify-self:center;width:48%}
   #sliders{grid-template-columns:1fr;width:min(86vw,644px);gap:26px}
   #strip{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,86px)}
-  #strip span{font-size:12px}
+  #strip .slide-thumb span{font-size:12px}
   #strip canvas{width:127%;top:28%}
   #strip small{display:none}
 }
@@ -189,8 +189,8 @@ h1 span{color:var(--accent);font-size:15px;margin-right:10px;font-variant-numeri
   .caption{margin:14px 4px 0;gap:8px}.controls{gap:6px}.controls .icon{width:36px;height:36px}
   .caption p{font-size:12px}h1{font-size:18px}
   #strip{grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,94px);gap:11px}
-  #strip button{border-radius:14px}#strip span{height:28px}#strip small{display:block}#strip canvas{top:35%;width:100%}
-  #catalog{padding:14px}#items button{padding:0 10px;gap:8px;font-size:13px;height:44px}
+  #strip .slide-thumb{border-radius:14px}#strip .slide-thumb span{height:28px}#strip small{display:block}#strip canvas{top:35%;width:100%}
+  #catalog{padding:14px}#items .src-preview,#items > button{padding:0 10px;gap:8px;font-size:13px;height:44px}
   #theater .transport{gap:6px;font-size:12px;padding:0 3vw}#try{font-size:12px;padding:0 11px}#try i{display:none}
 }
 @media(max-width:350px){.views button{padding:0 7px}#colors button{width:23px}.tools .icon{width:30px}#show{padding:0 9px}}
@@ -222,14 +222,14 @@ h1 span{color:var(--accent);font-size:15px;margin-right:10px;font-variant-numeri
 .mix button[aria-pressed=true]:before{background:var(--accent);box-shadow:0 0 9px var(--accent)}
 #listen[aria-pressed=true]{background:transparent}
 button:active{scale:.956;transition:scale 68ms ease-out}
-#strip button:active{scale:.978}
+#strip .slide-thumb:active{scale:.978}
 @media(max-width:600px){
   #theater .topline{gap:10px;padding:0 4vw;height:76px}
   .mix{gap:4px}.mix button{font-size:12px;gap:6px;height:32px;padding:0 9px}
   #now{font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
   .topline #quit{flex:none;width:34px;height:34px}
 }
-@media(prefers-reduced-motion:reduce){button:active,#strip button:hover{scale:1}}
+@media(prefers-reduced-motion:reduce){button:active,#strip .slide-thumb:hover{scale:1}}
 /* 为竖屏顶栏、横屏缺口和底部手势条保留操作空间。 */
 @media (pointer:coarse){
   .mix button,#theater .icon,#try{position:relative}
@@ -262,6 +262,315 @@ button:active{scale:.956;transition:scale 68ms ease-out}
 }
 @media(max-width:480px) and (min-aspect-ratio:1/1){
   #theater #now{font-size:11px}
+}
+/* Source controls are also used on the individual component pages. */
+.src-actions {
+  --src-accent: var(--accent, #ff8bc3);
+  --src-fg: #eeeaf3;
+  --src-edge: #ffffff22;
+  --src-bg: #ffffff09;
+  --src-over: #ffffff15;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--src-fg);
+  font: 500 13px/1.3 -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.src-actions .src-action, .src-manual footer button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  font: inherit;
+  color: inherit;
+  min-width: 104px;
+  height: 39px;
+  padding: 0 13px;
+  margin: 0;
+  border-radius: 24px;
+  background: var(--src-bg);
+  border: 1px solid var(--src-edge);
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  touch-action: manipulation;
+  transition: background .16s, color .16s, border-color .16s, scale .16s;
+}
+.src-actions svg, .src-target svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+.src-actions .src-download {
+  color: var(--src-accent);
+  background: color-mix(in srgb, var(--src-accent) 9%, transparent);
+  border-color: color-mix(in srgb, var(--src-accent) 24%, transparent);
+}
+.src-action:focus-visible, .src-manual :focus-visible {
+  outline: 2px solid var(--src-accent, #ff8bc3);
+  outline-offset: 2px;
+}
+.src-actions .src-action:active { scale: .955; }
+@media (hover: hover) {
+  .src-actions .src-action:hover { background: var(--src-over); }
+  .src-actions .src-download:hover { background: color-mix(in srgb, var(--src-accent) 18%, transparent); }
+}
+.src-action[data-state=busy] { cursor: progress; opacity: .76; }
+.src-action[data-state=done] { color: #65eabb; }
+.src-buffer { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; font-size: 16px; pointer-events: none; }
+.src-status {
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 101;
+  bottom: max(32px, env(safe-area-inset-bottom));
+  left: 50%;
+  width: max-content;
+  max-width: 92vw;
+  font: 500 14px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  text-align: center;
+  padding: 11px 18px;
+  color: #fff;
+  background: #28262ff7;
+  border-radius: 22px;
+  border: 1px solid #ffffff24;
+  box-shadow: 0 6px 24px #0005;
+  transform: translate(-50%, 8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .18s, opacity .18s;
+}
+.src-status.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.src-status.is-error { color: #ffd7dd; }
+.src-manual {
+  color-scheme: dark;
+  width: min(92vw, 620px);
+  box-sizing: border-box;
+  padding: 22px;
+  color: #eeeaf3;
+  background: #19181e;
+  border: 1px solid #ffffff25;
+  border-radius: 24px;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.src-manual::backdrop { background: #040309b5; backdrop-filter: blur(10px); }
+.src-manual h2 { font-size: 18px; margin: 0; }
+.src-manual p { margin: 8px 0 16px; color: #bbb9c3; text-align: left; }
+.src-manual textarea {
+  border: 1px solid #ffffff26;
+  background: #0c0c10;
+  border-radius: 12px;
+  color: #f3e9ee;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  height: min(45dvh, 320px);
+  resize: vertical;
+  padding: 14px;
+  font: 16px/1.5 Consolas, monospace;
+}
+.src-manual footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.src-manual footer button { background: #ffffff15; border: 1px solid #ffffff20; }
+.src-manual footer button:last-child { color: #17151a; background: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .src-status, .src-actions .src-action { transition: none; }
+  .src-actions .src-action:active { scale: 1; }
+}
+/* The main gallery and the synth gallery use the same download targets. */
+.src-current, .src-solo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.src-current {
+  position: relative;
+  padding-left: 9px;
+  margin-left: 2px;
+  gap: 7px;
+}
+.src-current::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 10px);
+  left: 0;
+  height: 20px;
+  border-left: 1px solid #ffffff26;
+}
+.src-target {
+  min-width: 110px;
+  height: 40px;
+  border-radius: 24px;
+  font-size: 14px;
+  gap: 5px;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+.src-target svg { width: 15px; color: #a39eaf; }
+.src-target:hover { background: #ffffff0a; }
+.src-solo { gap: 12px; flex-wrap: wrap; }
+.src-solo-tools .src-action { height: 45px; padding: 0 18px; }
+.dock.src-composed { box-shadow: 0 10px 26px #0004, inset 0 1px #ffffff05; }
+.src-current .src-action { height: 42px; }
+body:has(.src-composed) > .src-status { bottom: max(108px, 14svh); }
+#catalog.src-picker {
+  box-sizing: border-box;
+  width: min(94vw, 810px);
+  max-width: 95vw;
+  max-height: min(91dvh, 820px);
+  padding: 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff37 transparent;
+}
+.src-picker .dialogBar {
+  position: sticky;
+  z-index: 2;
+  top: -20px;
+  background: #121115;
+  padding: 6px 0 5px 4px;
+  margin-top: -6px;
+}
+.src-picker .src-preview { scroll-margin-block: 56px 8px; }
+.src-caption { color: #b1adbc; font-size: 13px; padding: 0 4px; margin-top: 1px; }
+.src-picker #items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.src-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px 6px 4px 4px;
+  border-radius: 16px;
+  background: #ffffff05;
+  box-shadow: inset 0 0 0 1px #ffffff0f;
+}
+.src-row:has(.src-preview[aria-pressed=true]) { box-shadow: inset 0 0 0 1px rgb(var(--tint)/.48); }
+.src-row .src-actions { gap: 5px; }
+#items .src-row .src-preview {
+  flex: 1;
+  height: 40px;
+  gap: 9px;
+  font-size: 14px;
+  padding: 0 9px;
+  white-space: nowrap;
+  background: none;
+}
+#items .src-preview:hover, #items .src-preview[aria-pressed=true] { color: var(--accent); }
+#items .src-row .src-action {
+  height: 36px;
+  min-width: 90px;
+  justify-content: center;
+  padding: 0 8px;
+  gap: 5px;
+  font-size: 12px;
+  border-radius: 11px;
+}
+.src-row .src-action svg { width: 15px; }
+.src-picker .src-status { bottom: max(7dvh, 24px); }
+.caption:has(.src-slider-actions) { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; }
+.src-slider-actions { order: 1; }
+.caption:has(.src-slider-actions) .controls { gap: 6px; }
+#strip .src-tile { position: relative; min-width: 0; min-height: 0; }
+#strip .src-tile .slide-thumb { position: absolute; inset: 0; width: 100%; height: 100%; }
+#strip .src-tile .slide-thumb span {
+  justify-content: flex-start;
+  padding: 0 74px 0 12px;
+  white-space: nowrap;
+  height: 36px;
+}
+.src-tile .src-quick {
+  position: absolute;
+  right: 4px;
+  bottom: 1px;
+  gap: 1px;
+}
+.src-tile .src-action {
+  width: 33px;
+  min-width: 0;
+  height: 34px;
+  border-radius: 11px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+.src-tile .src-action span { display: none; }
+.src-tile .src-action svg { width: 16px; height: 16px; }
+.src-tile .src-copy:not([data-state=done]) { color: #d7d1dd; }
+#strip .src-tile .slide-thumb:hover { scale: 1; }
+#strip .src-tile:hover .slide-thumb { filter: brightness(1.08); }
+.src-tile { container-type: inline-size; }
+@container (width < 178px) {
+  #strip .src-tile .slide-thumb small { display: none; }
+  #strip .src-tile .slide-thumb span { font-size: 12px; padding-left: 9px; }
+}
+@container (width < 142px) {
+  #strip .src-tile .slide-thumb span { padding-left: 7px; font-size: 11px; }
+  .src-tile .src-action { width: 28px; }
+  .src-tile .src-quick { right: 2px; }
+}
+@media (min-width: 901px) and (max-width: 1220px), (min-width: 721px) and (max-width: 900px) {
+  .src-slider-actions .src-action { min-width: 94px; padding-inline: 9px; }
+  .caption:has(.src-slider-actions) { gap: 10px; }
+}
+@media (max-width: 940px) {
+  .dock.src-composed .views button { padding-inline: 12px; gap: 6px; }
+  .src-composed #colors { padding-inline: 6px; margin-left: 0; }
+  .src-composed #colors button { width: 25px; }
+  .src-current .src-action { min-width: 95px; padding-inline: 8px; }
+}
+@media (max-width: 820px) {
+  .dock.src-composed { flex-wrap: wrap; width: min(94vw, 446px); justify-content: center; border-radius: 29px; padding: 7px; gap: 4px; }
+  .src-current { order: -1; width: 100%; justify-content: center; padding: 0; margin: 0; }
+  .src-current::before { content: none; }
+  .src-composed .src-target { flex: 1; }
+  .src-current .src-actions { flex: 1.8; gap: 6px; }
+  .src-current .src-action { flex: 1; padding: 0 7px; gap: 6px; min-width: 0; }
+  #catalog.src-picker { width: min(94vw, 462px); padding: 14px; }
+  .src-picker .dialogBar { top: -14px; }
+  .src-picker #items { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  #items .src-row .src-action { height: 39px; }
+}
+@media (max-width: 720px) {
+  .dock.src-composed { width: min(94vw, 402px); box-shadow: 0 5px 28px #000c; }
+  .dock.src-composed .views button { padding: 0 10px; }
+  .src-current .src-target { font-size: 13px; min-width: 92px; }
+  .src-composed #colors { padding: 0 2px 0 6px; }
+  #glow:has(.src-composed) .space { padding-bottom: calc(152px + env(safe-area-inset-bottom)); }
+  body:has(.src-composed) > .src-status { bottom: calc(130px + env(safe-area-inset-bottom)); }
+  .src-solo { flex-direction: column; gap: 13px; }
+  .src-solo-tools .src-action { height: 42px; }
+  .space:has(.src-solo:not([hidden])) { gap: 21px; }
+  .caption:has(.src-slider-actions) { grid-template-columns: 1fr auto; gap: 14px 8px; }
+  .src-slider-actions { grid-column: 1/-1; display: flex; gap: 9px; }
+  .src-slider-actions .src-action { flex: 1; height: 43px; }
+  .src-tile .src-action { width: 35px; height: 36px; }
+  #strip:has(.src-tile) { grid-template-rows: repeat(5, 106px); }
+  #strip .src-tile .slide-thumb span { height: 38px; }
+  #strip .src-tile .slide-thumb canvas { top: 30%; }
+  #items .src-row .src-preview { padding-inline: 5px; gap: 6px; font-size: 13px; }
+  #items .src-row .src-action { min-width: 81px; padding-inline: 6px; }
+  #catalog.src-picker { padding: 12px; }
+  .src-picker .dialogBar { top: -12px; }
+}
+@media (max-width: 370px) {
+  .dock.src-composed .views button { padding: 0 8px; }
+  .src-composed #colors button { width: 22px; }
+  .src-current .src-action { gap: 4px; font-size: 12px; }
+  .src-current .src-target { font-size: 12px; padding: 0 3px; min-width: 82px; gap: 1px; }
+  #items .src-row .src-action { min-width: 64px; gap: 2px; }
+  #items .src-row .src-action svg { display: none; }
+  .src-tile .src-action { width: 31px; }
+  .src-tile .src-quick { right: 2px; }
+}
+@media (max-height: 460px) and (max-width: 720px) {
+  .dock.src-composed { position: static; margin: 0 0 14px; }
+  #glow:has(.src-composed) .space { padding-bottom: 22px; }
 }</style>
 </head>
 <body>
@@ -11577,6 +11886,7 @@ function showBoard(n,index=single){
   $('oneName').innerHTML='<small>'+two(single+1)+'</small>'+names[single]+icon('down');
   if(page!==0||n===3&&single!==3&&single!==4)player.pause();if(page!==2)wakePlayer.pause();
   if(page===1)city.refreshTime();
+  sourceUI?.board();
   stage.refresh();fadeIn(stage);scrollTo(0,0);
 }
 modeButtons.forEach((b,i)=>b.onclick=()=>showBoard(i));
@@ -11584,9 +11894,13 @@ const items=names.map((name,i)=>{
   const b=document.createElement('button');b.innerHTML='<small>'+two(i+1)+'</small>'+name;
   b.onclick=()=>{$('catalog').close();showBoard(3,i)};$('items').append(b);return b;
 });
-$('browse').onclick=$('oneName').onclick=()=>{
-  items.forEach((b,i)=>pressed(b,mode===3&&i===single));$('catalog').showModal();
-};
+function openCatalog(){
+  const index=mode===3?single:sourceUI?.current();
+  items.forEach((b,i)=>pressed(b,i===index));
+  $('catalog').showModal();
+  if(index!=null)items[index].scrollIntoView({block:'nearest'});
+}
+$('browse').onclick=$('oneName').onclick=openCatalog;
 $('dismiss').onclick=()=>$('catalog').close();
 $('catalog').onclick=e=>{
   const d=$('catalog'),r=d.getBoundingClientRect();
@@ -11599,6 +11913,7 @@ let mounted,loopRAF=0,sample,looping=false,thumbsReady=false;
 const loopMark=aiChuangMark(canvas.parentNode);loopMark.node.hidden=true;
 const saved=[],thumbs=clips.map((c,i)=>{
   const b=document.createElement('button');
+  b.className='slide-thumb';
   b.innerHTML='<canvas aria-hidden="true" width="480" height="360"></canvas><span><small>'+two(i+1)+'</small>'+c.name+'</span>';
   b.onclick=()=>{
     switchSlide(i);
@@ -11623,6 +11938,7 @@ function switchSlide(i){
   slide=mod(i,clips.length);const c=clips[slide];sample=undefined;
   $('slideTitle').innerHTML='<span>'+two(slide+1)+'</span>'+c.name;
   $('hint').textContent=c.help;
+  sourceUI?.slider(slide);
   thumbs.forEach((b,n)=>pressed(b,n===slide));
   mounted=kit(slide).mount(canvas,{
     labels:false,value:saved[slide],
@@ -11677,6 +11993,7 @@ document.addEventListener('keydown',e=>{
     if(series)switchSlide(slide+d);else if(mode===3)showBoard(3,single+d);
   }else if(e.key.toLowerCase()==='f')$('expand').click();
 });
+const sourceUI=/^https?:$/.test(location.protocol)?installSourceUI('./单件/'):null;
 showBoard(0);
 // 手动界面使用短小的转场与触点声，放映时只听跟随时间轴编排的分轨。
 document.addEventListener('click',e=>{
@@ -12094,6 +12411,277 @@ theater.onkeydown=e=>{
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&run)play(false);
 });
+// The hosted pages share the same native download link and copy the same HTML.
+// Never serialize the running DOM. It contains live canvas state and user input.
+function createSourceTools() {
+  const svg = path => '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>';
+  const icons = {
+    copy: svg('<rect x="8" y="8" width="12.5" height="13" rx="3"/><path d="M15.5 5V4.5a2 2 0 0 0-2-2h-9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2H5"/>'),
+    download: svg('<path d="M12 3v12m-5-5 5 5 5-5M3.5 15.5V18a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-2.5"/>'),
+    done: svg('<path d="m4 12 5 5L20 6"/>'),
+    arrow: svg('<path d="m6 9 6 6 6-6"/>')
+  };
+  const message = document.createElement('div');
+  message.className = 'src-status';
+  message.setAttribute('role', 'status');
+  message.setAttribute('aria-live', 'polite');
+  message.setAttribute('aria-atomic', 'true');
+  document.body.append(message);
+  let timer;
+  function notify(text, error = false) {
+    const host = document.querySelector('dialog[open]') || document.body;
+    if (message.parentNode !== host) host.append(message);
+    message.classList.toggle('is-error', error);
+    message.textContent = text;
+    message.classList.add('is-visible');
+    clearTimeout(timer);
+    timer = setTimeout(() => message.classList.remove('is-visible'), error ? 4500 : 2350);
+  }
+
+  // Keep only a few recent sources. A failed fetch never poisons a later retry.
+  const recent = new Map();
+  function load(item) {
+    if (recent.has(item.url)) return recent.get(item.url);
+    const request = (async () => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 18000);
+      try {
+        const response = await fetch(item.url, {signal: controller.signal, mode: 'same-origin'});
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const html = await response.text();
+        const title = html.match(/<title>([^<]*)<\/title>/i)?.[1] || '';
+        if (!/^\s*<!doctype html>/i.test(html) || !title.includes(item.name) ||
+            !html.includes('AI闯') || !html.includes(item.signature) ||
+            !/<\/html>\s*$/i.test(html) || /<dialog\b[^>]*\bid=["']theater["']/i.test(html)) {
+          throw new Error('Unexpected component document');
+        }
+        return html;
+      } finally {
+        clearTimeout(timeout);
+      }
+    })();
+    recent.set(item.url, request);
+    if (recent.size > 4) recent.delete(recent.keys().next().value);
+    request.catch(() => { if (recent.get(item.url) === request) recent.delete(item.url); });
+    return request;
+  }
+
+  function textBox(code) {
+    const field = document.createElement('textarea');
+    field.readOnly = true;
+    field.spellcheck = false;
+    field.wrap = 'off';
+    field.setAttribute('aria-label', '完整 HTML 源码');
+    field.value = code;
+    return field;
+  }
+  function select(field) {
+    field.focus({preventScroll: true});
+    field.select();
+    field.setSelectionRange(0, field.value.length);
+  }
+  function legacyCopy(code) {
+    const previous = document.activeElement;
+    const field = textBox(code);
+    field.className = 'src-buffer';
+    (document.querySelector('dialog[open]') || document.body).append(field);
+    try {
+      select(field);
+      return document.execCommand('copy') === true;
+    } catch {
+      return false;
+    } finally {
+      field.remove();
+      previous?.focus({preventScroll: true});
+    }
+  }
+  function manualCopy(item, code) {
+    const box = document.createElement('dialog');
+    box.className = 'src-manual';
+    box.setAttribute('aria-label', '手动复制 ' + item.name);
+    const field = textBox(code);
+    box.innerHTML = '<h2></h2><p>浏览器未允许自动复制。长按选中的代码，或按 Ctrl / ⌘ + C 复制。</p>' +
+      '<footer><button type="button">全选代码</button><button type="button">完成</button></footer>';
+    box.querySelector('h2').textContent = item.file;
+    box.querySelector('footer').before(field);
+    const [again, close] = box.querySelectorAll('button');
+    again.onclick = () => select(field);
+    close.onclick = () => box.close();
+    box.onclose = () => box.remove();
+    box.addEventListener('keydown', event => event.stopPropagation());
+    document.body.append(box);
+    box.showModal();
+    select(field);
+  }
+  async function copy(item) {
+    // Start Clipboard.write inside the original tap. Safari may revoke the
+    // gesture before an awaited network request completes.
+    const code = load(item);
+    try {
+      if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+        const blob = code.then(text => new Blob([text], {type: 'text/plain'}));
+        blob.catch(() => {}); // A denied permission may reject before the fetch.
+        await navigator.clipboard.write([new ClipboardItem({'text/plain': blob})]);
+        return true;
+      }
+    } catch { /* Older WebKit and restricted WebViews can still use the fallbacks. */ }
+    const text = await code;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch { /* Try the selection-based clipboard. */ }
+    if (legacyCopy(text)) return true;
+    manualCopy(item, text);
+    return false;
+  }
+
+  function pair(first, variant = '') {
+    const group = document.createElement('div');
+    group.className = ('src-actions ' + variant).trim();
+    group.setAttribute('role', 'group');
+    group.innerHTML = '<button class="src-action src-copy" type="button">' + icons.copy +
+      '<span>复制代码</span></button><a class="src-action src-download">' + icons.download +
+      '<span>下载源码</span></a>';
+    const button = group.querySelector('button');
+    const link = group.querySelector('a');
+    let current, reset, revision = 0;
+    function state(which = '') {
+      clearTimeout(reset);
+      button.dataset.state = which;
+      button.setAttribute('aria-busy', String(which === 'busy'));
+      button.innerHTML = (which === 'done' ? icons.done : icons.copy) +
+        '<span>' + (which === 'busy' ? '读取中' : which === 'done' ? '已复制' : '复制代码') + '</span>';
+    }
+    function set(item) {
+      if (current === item) return;
+      revision++;
+      current = item;
+      group.dataset.file = item.file;
+      group.setAttribute('aria-label', item.name + ' 源码');
+      link.href = item.url;
+      link.download = item.file;
+      for (const [el, verb] of [[button, '复制代码'], [link, '下载源码']]) {
+        el.title = verb + ' · ' + item.file;
+        el.setAttribute('aria-label', verb + ' · ' + item.name);
+      }
+      state();
+    }
+    button.onclick = async () => {
+      if (button.dataset.state === 'busy') return;
+      const item = current, started = revision;
+      state('busy');
+      try {
+        const ok = await copy(item);
+        if (ok) notify('已复制「' + item.name + '」完整 HTML');
+        if (started !== revision) return;
+        state(ok ? 'done' : '');
+        if (ok) reset = setTimeout(() => state(), 1800);
+      } catch {
+        if (started === revision) state();
+        notify('未能读取「' + item.name + '」，请重试或直接下载源码', true);
+      }
+    };
+    // A real same-origin link preserves native downloads and long-press menus.
+    link.onclick = () => notify('下载文件 · ' + current.file);
+    set(first);
+    return {node: group, set};
+  }
+  return {pair, arrow: icons.arrow};
+}
+function installSourceUI(root) {
+  const {pair, arrow} = createSourceTools();
+  function entry(group, number, name) {
+    const file = two(number) + '-' + name + '.html';
+    const url = new URL(root + group + '/' + file, document.baseURI).href;
+    const signature = group === '浮光' ? '<ag-stage ' : 'window.SLIDER_DEMO=';
+    return {file, name, url, signature};
+  }
+  const glow = names.map((name, i) => entry('浮光', i + 1, name));
+  const slides = clips.map(c => entry('滑块', c.id, c.name));
+
+  // Each row has three sibling controls. Exporting must not start a preview.
+  $('catalog').classList.add('src-picker');
+  const caption = document.createElement('p');
+  caption.className = 'src-caption';
+  caption.textContent = '点击名称预览 · 每份 HTML 均可独立运行';
+  $('items').before(caption);
+  items.forEach((button, i) => {
+    const row = document.createElement('div');
+    row.className = 'src-row';
+    button.classList.add('src-preview');
+    button.before(row);
+    row.append(button, pair(glow[i], 'src-row-actions').node);
+  });
+
+  const dock = document.querySelector('.dock');
+  const current = document.createElement('div');
+  current.className = 'src-current';
+  const choose = document.createElement('button');
+  choose.type = 'button';
+  choose.className = 'src-target';
+  choose.setAttribute('aria-haspopup', 'dialog');
+  choose.setAttribute('aria-controls', 'catalog');
+  choose.innerHTML = '<span></span>' + arrow;
+  const active = pair(glow[3]);
+  current.append(choose, active.node);
+  dock.append(current);
+  const selected = pair(glow[0], 'src-solo-tools');
+  const singleBar = document.querySelector('.singleBar');
+  const singleWrap = document.createElement('div');
+  singleWrap.className = 'src-solo';
+  singleBar.before(singleWrap);
+  singleWrap.append(singleBar, selected.node);
+
+  // In the three composed views, the last control operated is the target.
+  // Hover alone should never change which file the user is about to get.
+  const remembered = [3, 12, 3];
+  const targets = new Map(ids.map((id, i) => [$(id), i]));
+  targets.set($('wakePlayer'), 3);
+  targets.set($('hourFormat'), 2);
+  targets.set($('presets'), 6);
+  function pick(index) {
+    const item = glow[index];
+    active.set(item);
+    choose.querySelector('span').textContent = item.name;
+    label(choose, '选择源码 · ' + item.name);
+    remembered[mode] = index;
+  }
+  function trackSource(event) {
+    if (mode === 3) return;
+    for (const node of event.composedPath()) {
+      if (targets.has(node)) {
+        pick(targets.get(node));
+        break;
+      }
+    }
+  }
+  for (const type of ['pointerdown', 'focusin', 'change']) stage.addEventListener(type, trackSource, true);
+  choose.onclick = openCatalog;
+
+  const sliderActions = pair(slides[0], 'src-slider-actions');
+  document.querySelector('.caption').append(sliderActions.node);
+  // Small direct actions on the cards avoid switching away from a preview.
+  thumbs.forEach((button, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'src-tile';
+    button.before(cell);
+    cell.append(button, pair(slides[i], 'src-quick').node);
+  });
+
+  function board() {
+    const one = mode === 3;
+    dock.classList.toggle('src-composed', !one);
+    singleWrap.hidden = !one;
+    current.hidden = one;
+    if (one) selected.set(glow[single]);
+    else pick(remembered[mode]);
+  }
+  board();
+  return {board, current: () => remembered[mode], slider: index => sliderActions.set(slides[index])};
+}
 })();</script>
 </body>
 </html>
