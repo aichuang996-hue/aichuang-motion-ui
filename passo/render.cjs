@@ -8,7 +8,7 @@ const preview=args.includes('--preview'),fast=args.includes('--fast');
 const argv=args.filter(v=>!v.startsWith('--'));
 const viewport=vertical?{width:1080,height:1920}:{width:1920,height:1080};
 const dpr=(mobile||fast)?1:2;
-const target=path.resolve(argv[0]||(preview?'preview':'AI闯-PASSO FUNK.mp4'));
+const target=path.resolve(argv[0]||(preview?'preview':'AI闯-浮光与滑块-4K60.mp4'));
 const audio=path.resolve(process.env.PASSO_WORK||'passo.work');
 const work=preview?target:path.join(path.dirname(target),'.'+path.basename(target)+'.work');
 const music=fs.readFileSync(path.join(audio,'music.json'),'utf8');
@@ -44,7 +44,7 @@ async function capture(startFrame,endFrame,visual,points){
     try{
       for(const i of points||Array.from({length:endFrame-startFrame},(_,i)=>i+startFrame)){
         if(error)throw error;
-        await page.evaluate(n=>{recordTime(n);return new Promise(r=>requestAnimationFrame(()=>r(1)))},i);
+        await page.evaluate(n=>{recordTime(n);return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))},i);
         const raw=(await cdp.send('Page.captureScreenshot',{format:'png',optimizeForSpeed:true,fromSurface:true,captureBeyondViewport:true,clip:{x:0,y:0,...viewport,scale:1}})).data;
         const buf=Buffer.from(raw,'base64');
         if(buf.readUInt32BE(16)!==viewport.width*dpr||buf.readUInt32BE(20)!==viewport.height*dpr)throw Error('帧分辨率异常 '+buf.readUInt32BE(16)+'×'+buf.readUInt32BE(20)+' '+JSON.stringify(await page.evaluate(()=>[innerWidth,innerHeight,devicePixelRatio])));
@@ -86,7 +86,7 @@ async function main(){
     '-bsf:v','h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0',
     '-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709',
     '-c:a','aac','-b:a','288k','-ar','44100',
-    '-metadata','title=AI闯 · PASSO FUNK','-metadata','artist=AI闯','-metadata','comment=Music · Fmoel / PASSO FUNK (高燃版) · 30 s',
+    '-metadata','title=AI闯 · 浮光与滑块','-metadata','artist=AI闯','-metadata','comment=AI闯 · 交互动效演示 · 4K 60 fps',
     '-video_track_timescale','60000','-movie_timescale','60000','-movflags','+faststart','-t','30',target]);
   console.log(target);
 }

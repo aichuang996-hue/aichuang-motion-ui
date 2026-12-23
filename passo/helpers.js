@@ -136,4 +136,3 @@ function finish(){
     }else if(el.pool&&!el.hidden)paintPool(el);
   }
 }
-

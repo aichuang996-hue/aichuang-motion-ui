@@ -157,4 +157,3 @@ function valley(){
   }
   if(dim>0){C.fillStyle='rgba(16,5,15,'+(dim*.813)+')';C.fillRect(0,0,W,H)}
 }
-

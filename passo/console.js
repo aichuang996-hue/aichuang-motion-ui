@@ -47,27 +47,8 @@ function brightness(key,x,y,w,alpha,v,roll=0,yaw=0){
   });
   return el;
 }
-function songPanel(key,motif,x,y,w,alpha,roll=0,yaw=0){
-  const el=value(control('player',key,x,y,w,alpha,roll,yaw),motif);
-  if(el.$('.song').textContent!=='PASSO FUNK'){
-    el.duration=30;el.$('.song').textContent='PASSO FUNK';
-    Object.assign(el.$('.song').style,{fontWeight:750,letterSpacing:'.035em',fontSize:'5.66cqw'});
-    el.$('.total').textContent='0:30';el.btn.innerHTML=icon('pause');
-  }
-  el.updateTime(t);
-  el.bars.forEach((bar,j)=>{
-    const z=.31*track.bars[j]/255+.69*a.levels[j<36?35-j:min(35,j-36)]||.36;
-    bar.style.transition='none';
-    bar.style.height=(10+z*78)+'%';
-  });
-  const art=el.$('.art');
-  for(const item of [art,el.$('.song')])for(const motion of item.getAnimations())motion.finish();
-  art.style.transform='scale('+(1+.059*a.beat+.024*a.low+.037*a.bar)+') rotate('+(3.6*sin(t*2.4))+'deg)';
-  el.art.style.opacity=1;
-  return el;
-}
 function desk(){
-  const intro=smooth(2.418,2.611),exit=smooth(4.535,4.904);
+  const intro=smooth(2.443,2.611),exit=smooth(4.535,4.904);
   const ang=seekKey([[2.6,0],[3.182,90,.31],[3.750,180,.32],[4.327,270,.33]]);
   const rot=ang+recoil(3.182)*8+recoil(3.75)*8+recoil(4.327)*9;
   const key=palettes[mod(round(ang/90),4)],tone=colorMap[key];
@@ -81,8 +62,8 @@ function desk(){
     for(const moment of [2.613,3.182,3.75,4.327])ripple(moment,dx,dy,size*.82,tone.accent,.45,.51);
   },intro*(1-exit));
   const y2=dy-(V?718:60)*exit,x2=dx-(V?0:785)*exit;
-  const knob=turnKnob(key,x2,y2,size*(1+.065*(1-intro)),(intro>0?1:0)*(1-exit),rot,-3*(1-intro)+17*exit,4*(1-intro));
-  knob.style.clipPath=intro<1?'circle('+(intro*53)+'% at center)':'none';
+  const knob=turnKnob(key,x2,y2,size*(1+.065*(1-intro)),out(2.444,2.533)*(1-exit),rot,-3*(1-intro)+17*exit,4*(1-intro));
+  knob.style.clipPath=intro<1?'circle('+(24+intro*29)+'% at center)':'none';
   const level=seekKey([[2.6,.17],[3.182,.53,.31],[3.75,.72,.32],[4.053,.51,.23],[4.327,1,.27]]);
   knob._label.textContent=round(level*100)+'%';
   const entry=1-out(2.306,2.614),cardX=V?X:1144;
@@ -95,4 +76,3 @@ function desk(){
     (V?704:656)*(1+.024*hit([3.75,4.327])),(1-up)*(1-exit),level,2.8-1.6*intro-4.5*exit,V?0:-5);
   flare(light,at(4.327),77,50,16,'255,238,213');
 }
-

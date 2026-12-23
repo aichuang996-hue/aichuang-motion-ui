@@ -22,6 +22,8 @@ module.exports=function makePage({music,vertical,dpr,viewport}){
     'const angle=6+58*(.5-.5*Math.cos((t-16.977)*TAU/.28657))*(1-.49*soundFrame.beat);');
   change('Object.freeze({ mount, draw: drawValue, demo, caption })',
     'Object.freeze({ mount, draw: drawValue, demo, caption, musicDraw(c,v,input){ c.save();drawMaterial(c,0.50*BAR,Object.assign(idle(v),input));c.restore() } })',10);
+  change('c.fillStyle = maxed ? "#3BF0A5" : "#FFE44D";','c.fillStyle = maxed ? "#3BF0A5" : "#58deff";');
+  change('rgba(20,21,26,${(1 - kp) * 0.85})','rgba(184,255,253,${(1 - kp) * 0.85})');
   change('const pulseBeat = 0.5 + 0.5 * cos(TAU * (t - cfg.drop) / BEAT);','const pulseBeat = manual?.strength ?? .5;');
   change('17 * Math.pow(sin(0.81 * j - 6 * t), 2) + 6 * pulseBeat','18 * (manual?.spectrum?.[j] ?? .52) + 5 * pulseBeat');
   change('if (mini) {\n      c.drawImage(lensBg,','if (mini || manual?.live) {\n      c.drawImage(lensBg,');
@@ -41,4 +43,3 @@ module.exports=function makePage({music,vertical,dpr,viewport}){
   const scene=['helpers.js','album.js','console.js','sliders.js','bloom.js','ensemble.js','sequence.js'].map(f=>fs.readFileSync(path.join(__dirname,f),'utf8')).join('\n');
   return h.slice(0,a)+'\n;(()=>{\nconst track='+music+';\n'+scene+'\n})();\n'+h.slice(b);
 };
-
