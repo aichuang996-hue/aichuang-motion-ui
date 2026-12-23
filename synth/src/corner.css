@@ -1,0 +1,19 @@
+/* 四比三画面的角标保持在视频安全区。 */
+.screen,.paper,#stageWrap{container-type:inline-size}
+.videoMark{
+  position:absolute;z-index:8;top:4.1%;left:3.6%;display:flex;align-items:center;gap:.36em;
+  font:700 clamp(12px,1.92cqw,26px)/1 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  text-shadow:0 1px 5px #08021459;letter-spacing:-.015em;white-space:nowrap;
+  color:#fff;user-select:none;pointer-events:none;
+}
+.videoMark[hidden]{display:none!important}
+.videoMark svg{display:block;overflow:visible;width:1.36em;height:1.36em;color:#ff60ab;filter:drop-shadow(0 0 5px #ef2a8122)}
+.videoMark.onPaper{color:#121728;text-shadow:0 1px 5px #ffffff78}
+.videoMark.onPaper svg{color:#d92b77}
+#now{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-aspect-ratio:1/1){
+  #theater #now{margin-left:calc(max(0px,50vw - 66.6667dvh) + clamp(65px,9vw,122px))}
+}
+@media(max-width:480px) and (min-aspect-ratio:1/1){
+  #theater #now{font-size:11px}
+}

@@ -1,0 +1,2068 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI闯 · 重力滑块 · 10种滑块UI · 夏夏的AI灵感</title>
+<style>/* 4∶3 的滑块舞台保留定稿构图，控制栏独立排版。 */
+*{box-sizing:border-box}
+:root{--bg:#f1f4f8;--ink:#192231;--sub:#536175;--card:#fff;--line:#1d325019;--control:#eff3f9;--accent:#2556d4;--on:#fff}
+.dark{color-scheme:dark;--bg:#0c0e16;--ink:#f4f7fe;--sub:#a6b4c6;--card:#181c27;--line:#c7ddff23;--control:#252b3b;--accent:#acdaff;--on:#111b28}
+html,body{margin:0;padding:0;min-height:100%;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{color:var(--ink);background:var(--bg)}
+main{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;min-height:100svh;gap:12px;padding:16px;max-width:1100px;margin:auto}
+main>*{width:min(100%,max(348px,calc((100svh - 202px) * 4 / 3)),960px)}
+.collection header{display:none}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h1{font-weight:730;font-size:clamp(18px,2vw,25px);line-height:1.25;margin:0}
+header span{color:var(--sub);font-size:12px}
+.stage{position:relative;isolation:isolate;aspect-ratio:4/3;background:var(--card);border-radius:22px;box-shadow:0 10px 26px #0b183415,0 1px 2px #101c3410;overflow:hidden;user-select:none;-webkit-user-select:none}
+.stage:has(:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
+canvas{display:block;width:100%;height:100%;outline:0;cursor:grab;touch-action:none;-webkit-touch-callout:none}
+canvas:active{cursor:grabbing}
+fieldset{margin:0;min-width:0;padding:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);background:var(--card);border-radius:18px}
+button{appearance:none;cursor:pointer;color:var(--ink);border:0;background:var(--control);border-radius:11px;padding:8px 13px;min-height:38px;line-height:1.3;white-space:nowrap;font-family:inherit;font-weight:600;font-size:14px}
+button:hover{filter:brightness(.96)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:active{transform:translateY(1px)}
+#mode{background:var(--ink);color:var(--card)}
+#sound[aria-pressed=true]{background:var(--accent);color:var(--on)}
+#timeline,#actions{display:flex;align-items:center;flex:1 1 255px;gap:9px;min-width:0;justify-content:space-between;min-height:38px}
+#timeline[hidden],#actions[hidden]{display:none}
+#timeline input{min-width:50px;flex:1;width:100%;margin:0;accent-color:var(--accent);cursor:pointer}
+output{font:600 13px/1.3 ui-monospace,Menlo,monospace;white-space:nowrap;min-width:50px;text-align:right;padding-right:4px;font-variant-numeric:tabular-nums}
+#readout{color:var(--sub)}
+#value{font-size:15px;color:var(--accent)}
+#actions span{font-size:13px;margin-left:4px}
+p{margin:0;color:var(--sub);font-size:13px;text-align:center;text-wrap:balance}
+html.xiaxia-embed fieldset,html.xiaxia-embed p{width:100%;align-self:center;max-width:960px}
+@media(max-width:650px){
+ main{padding:12px;gap:10px}
+ fieldset{padding:8px;gap:6px}
+ #mode,#restart,#sound{flex:1 1 auto;min-height:40px;padding-inline:9px}
+ #actions,#timeline{flex-basis:100%}
+ .stage{border-radius:16px}
+ button{font-size:13px}
+}
+@media(max-width:360px){
+ header span{font-size:10px}
+ main{padding:8px}
+ button{padding-inline:6px}
+ #actions span{font-size:12px}
+}
+@media(max-height:465px){
+ main{gap:6px;padding:6px}
+ header{display:none}
+ fieldset{padding:5px}
+ main>*{width:min(100%,max(255px,calc((100svh - 150px) * 4 / 3)))}
+}
+/* 四比三画面的角标保持在视频安全区。 */
+.screen,.paper,#stageWrap{container-type:inline-size}
+.videoMark{
+  position:absolute;z-index:8;top:4.1%;left:3.6%;display:flex;align-items:center;gap:.36em;
+  font:700 clamp(12px,1.92cqw,26px)/1 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  text-shadow:0 1px 5px #08021459;letter-spacing:-.015em;white-space:nowrap;
+  color:#fff;user-select:none;pointer-events:none;
+}
+.videoMark[hidden]{display:none!important}
+.videoMark svg{display:block;overflow:visible;width:1.36em;height:1.36em;color:#ff60ab;filter:drop-shadow(0 0 5px #ef2a8122)}
+.videoMark.onPaper{color:#121728;text-shadow:0 1px 5px #ffffff78}
+.videoMark.onPaper svg{color:#d92b77}
+#now{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-aspect-ratio:1/1){
+  #theater #now{margin-left:calc(max(0px,50vw - 66.6667dvh) + clamp(65px,9vw,122px))}
+}
+@media(max-width:480px) and (min-aspect-ratio:1/1){
+  #theater #now{font-size:11px}
+}</style>
+</head>
+<body class="light">
+<main>
+  <header><h1>重力滑块</h1><span>10种滑块UI　/　夏夏的AI灵感</span></header>
+  <div class="stage" id="stageWrap">
+    <canvas id="stage" width="1440" height="1080" aria-describedby="status">点一下轨道两端，看钢球滚动和回弹。</canvas>
+  </div>
+  <fieldset id="panel" aria-label="演示和操作">
+    <button type="button" id="mode" aria-pressed="false">自己操作</button>
+    <button type="button" id="restart">重播</button>
+    <button type="button" id="sound" aria-pressed="false">开启声音</button>
+    <div id="timeline">
+      <button type="button" id="play" aria-label="暂停演示">暂停</button>
+      <input type="range" id="time" min="0" max="2" step=".001" aria-label="演示时间">
+      <output id="readout" for="time" aria-live="off"></output>
+    </div>
+    <div id="actions" hidden><span>点一下轨道两端，看钢球滚动和回弹。</span><output id="value" aria-live="off"></output></div>
+  </fieldset>
+  <p id="status">点一下轨道两端，看钢球滚动和回弹。</p>
+</main>
+<script>/*
+MIT License
+
+Copyright (c) 2026 夏夏的AI灵感
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+
+window.SLIDER_DEMO={"id": 10, "key": "gravity", "name": "重力滑块", "help": "点一下轨道两端，看钢球滚动和回弹。", "start": 17.875, "end": 19.75, "fps": 60, "speed": 1, "cues": [0.3, 1.0875, 1.2838495]};
+// 重力滑块 · 10种滑块UI · 夏夏的AI灵感 · MIT
+// XiaxiaSliders.gravity.mount(canvas, options) 绑定交互。draw 绘制数值，demo 按时间演示。
+(() => {
+  const cfg = { "colors": { "10": ["#fafffc", "#cfe7df"] }, "names": { "9": "重力滑块" }, "headY": 946 };
+  const W = 1440;
+  const H = 1080;
+  const CX = W / 2;
+  const CY = H / 2;
+  const BPM = 128;
+  const BEAT = 60 / BPM;
+  const BAR = BEAT * 4;
+  const TAU = Math.PI * 2;
+  const FONT_CN = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+  const FONT_NUM = '"SF Pro Display", "Helvetica Neue", -apple-system, sans-serif';
+  const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0));
+    return t * t * (3 - 2 * t);
+  };
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
+  const easeInCubic = (t) => Math.pow(clamp(t), 3);
+  const easeOutBack = (t, s = 1.45) => {
+    const x = clamp(t) - 1;
+    return 1 + (s + 1) * x * x * x + s * x * x;
+  };
+  const springHit = (dt, freq = 18, damp = 6.2) => dt > 0 ? Math.exp(-damp * dt) * Math.sin(freq * dt) : 0;
+  const rgb = (v, a = 1) => `rgba(${v[0]},${v[1]},${v[2]},${clamp(a)})`;
+  function roundPath(c, x, y, w, h, r) {
+    const rr = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    c.beginPath();
+    c.roundRect(x, y, w, h, rr);
+  }
+  function linearGrad(c, x0, y0, x1, y1, stops2) {
+    const g = c.createLinearGradient(x0, y0, x1, y1);
+    for (const [p, col] of stops2) g.addColorStop(p, col);
+    return g;
+  }
+  function haze(c, x, y, rx, ry, col, a) {
+    if (a <= 2e-3 || rx <= 0 || ry <= 0) return;
+    c.save();
+    c.translate(x, y);
+    c.scale(rx, ry);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, rgb(col, a));
+    g.addColorStop(0.28, rgb(col, a * 0.56));
+    g.addColorStop(0.64, rgb(col, a * 0.16));
+    g.addColorStop(1, rgb(col, 0));
+    c.fillStyle = g;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+  }
+  function uiText(c, str, x, y, size, color, weight = 500, align = "center", fam = FONT_CN) {
+    c.save();
+    c.font = `${weight} ${size}px ${fam}`;
+    c.fillStyle = color;
+    c.textAlign = align;
+    c.textBaseline = "middle";
+    c.fillText(str, x, y);
+    c.restore();
+  }
+  const grainPattern = (() => {
+    const g = document.createElement("canvas");
+    g.width = 160;
+    g.height = 160;
+    const gc = g.getContext("2d");
+    const img = gc.createImageData(160, 160);
+    let seed = 418927;
+    for (let i = 0; i < img.data.length; i += 4) {
+      seed = seed * 1664525 + 1013904223 >>> 0;
+      const bv = seed >>> 24 & 255, d = bv > 128 ? 255 : 0;
+      img.data[i] = d;
+      img.data[i + 1] = d;
+      img.data[i + 2] = d;
+      img.data[i + 3] = Math.round((seed >>> 16 & 15) * 0.52);
+    }
+    gc.putImageData(img, 0, 0);
+    return gc.createPattern(g, "repeat");
+  })();
+  const X = CX;
+  const Y = 513;
+  const S = smoothstep;
+  const E = easeOutCubic;
+  const Ht = springHit;
+  const sin = Math.sin;
+  const { at, names } = cfg;
+  const txt = uiText;
+  const nn = (v) => String(v).padStart(2, "0");
+  const pulse = (t, x, up = 0.1, down = 0.19) => S(x - up, x, t) * (1 - S(x, x + down, t));
+  function rect(c, x, y, w, h, r, f, s, l = 1) {
+    if (w <= 5e-3 || h <= 5e-3) return;
+    roundPath(c, x, y, w, h, Math.max(0, r));
+    draw(c, f, s, l);
+  }
+  function dot(c, x, y, r, f, s, l = 1) {
+    if (r <= 5e-3) return;
+    c.beginPath();
+    c.arc(x, y, r, 0, TAU);
+    draw(c, f, s, l);
+  }
+  function oval(c, x, y, w, h, f, s, l = 1, a = 0) {
+    if (w <= 5e-3 || h <= 5e-3) return;
+    c.beginPath();
+    c.ellipse(x, y, w, h, a, 0, TAU);
+    draw(c, f, s, l);
+  }
+  function draw(c, f, s, l = 1) {
+    if (f) {
+      c.fillStyle = f;
+      c.fill();
+    }
+    if (s && l > 0) {
+      c.strokeStyle = s;
+      c.lineWidth = l;
+      c.stroke();
+    }
+  }
+  function path(c, pts, closed = false) {
+    c.beginPath();
+    pts.forEach((p, j) => j ? c.lineTo(...p) : c.moveTo(...p));
+    if (closed) c.closePath();
+  }
+  function poly(c, pts, f, s, l = 1) {
+    path(c, pts, true);
+    draw(c, f, s, l);
+  }
+  function line(c, pts, col, l = 3, cap2 = "round") {
+    if (l < 1e-3) return;
+    c.save();
+    c.lineCap = cap2;
+    c.lineJoin = "round";
+    path(c, pts);
+    draw(c, null, col, l);
+    c.restore();
+  }
+  function grad(c, x1, y1, x2, y2, ...cols) {
+    return linearGrad(c, x1, y1, x2, y2, cols.map((a, i) => typeof a === "string" ? [i / (cols.length - 1), a] : a));
+  }
+  function paint(c, f) {
+    c.fillStyle = f;
+    c.fillRect(0, 0, W, H);
+  }
+  function spot(c, a, b, x = X, y = Y, r = 1030) {
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, a);
+    g.addColorStop(1, b);
+    paint(c, g);
+  }
+  function grain(c, f = 0.33) {
+    c.save();
+    c.globalAlpha *= f;
+    paint(c, grainPattern);
+    c.restore();
+  }
+  function over(c, a, fn) {
+    if (a < 1e-3) return;
+    c.save();
+    c.globalAlpha *= clamp(a);
+    fn();
+    c.restore();
+  }
+  function place(c, x, y, k, a, fn, sy = k) {
+    if (Math.abs(k) < 1e-4 || Math.abs(sy) < 1e-4) return;
+    c.save();
+    c.translate(x, y);
+    c.rotate(a);
+    c.scale(k, sy);
+    fn();
+    c.restore();
+  }
+  function ring(c, x, y, r, u, f = "#ffffff", width = 6) {
+    if (u <= 0 || u >= 1) return;
+    over(c, (1 - u) ** 1.6, () => dot(c, x, y, r * E(u), null, f, width * (1 - 0.73 * u)));
+  }
+  function bg(c, i, p) {
+    const arr = cfg.colors[i];
+    spot(c, arr[0], arr[1]);
+    backdrop(c, i, p);
+    grain(c, 0.37);
+  }
+  function cap(c, i, p, alpha = 1) {
+    if (i < 1 || i > 10 || alpha <= 3e-3) return;
+    const dark = isDark(i, p), fg = dark ? "#fbfbff" : "#171a24";
+    over(c, alpha, () => {
+      const x = X - (78 * names[i - 1].length + 169) * 0.5, y = cfg.headY + 13 * (1 - alpha);
+      txt(c, nn(i), x + 48, y + 2, 78, fg, 706, "center", FONT_NUM);
+      rect(c, x + 133, y - 32, 4.1, 64, 2, dark ? "#ffffff61" : "#151e335e");
+      txt(c, names[i - 1], x + 171, y, 78, fg, 650, "left");
+    });
+  }
+  function drawCursor() {
+  }
+  function drawSL10_GravityTilt(c, lt, manual) {
+    const mini = false;
+    const p = clamp(lt / BAR);
+    const w = 296, h = 18;
+    let tilt = 0, v = 0.2, bounced = false;
+    if (manual) {
+      v = manual.value;
+      tilt = manual.tilt;
+      bounced = manual.full;
+    } else if (p < 0.34) {
+      tilt = -0.21 * Math.sin(smoothstep(0.04, 0.34, p) * Math.PI);
+      if (p < 0.16) {
+        v = lerp(0.24, 0, easeInCubic(p / 0.16));
+      } else {
+        const ldt = (p - 0.16) * BAR;
+        v = clamp(Math.abs(Math.sin(ldt * 18)) * Math.exp(-ldt * 8) * 0.14 * (1 - smoothstep(0.273, 0.34, p)) + smoothstep(0.22, 0.34, p) * 0.12, 0, 1);
+      }
+    } else {
+      tilt = (smoothstep(0.34, 0.44, p) - smoothstep(0.76, 0.9, p)) * 0.245;
+      if (p < 0.58) {
+        const rt = clamp((p - 0.34) / 0.24);
+        v = lerp(0.12, 1, Math.min(1, rt * rt));
+      } else {
+        bounced = true;
+        const bt = (p - 0.58) * BAR;
+        const b1 = Math.abs(Math.sin(bt * 16)) * Math.exp(-bt * 6.8) * 0.12;
+        v = clamp(1 - b1, 0.12, 1);
+      }
+    }
+    const tx = lerp(-w / 2 + 20, w / 2 - 20, v);
+    const grip = 0;
+    c.save();
+    c.save();
+    if (!mini) oval(c, 0, 32, 105, 9, "#163e3514");
+    poly(c, [[0, 4], [-17, 28], [17, 28]], grad(c, -17, 0, 17, 0, "#6d8882", "#364441", "#26322f"));
+    c.rotate(tilt);
+    c.save();
+    c.shadowColor = "rgba(15,23,42,0.10)";
+    c.shadowBlur = 20;
+    c.shadowOffsetY = 8;
+    roundPath(c, -w / 2, -h / 2, w, h, h / 2);
+    c.fillStyle = "#FFFFFF";
+    c.fill();
+    c.restore();
+    roundPath(c, -w / 2, -h / 2, w, h, h / 2);
+    c.strokeStyle = "rgba(15,23,42,0.26)";
+    c.lineWidth = 1.4;
+    c.stroke();
+    roundPath(c, -w / 2 + 2, -h / 2 + 2, Math.max(14, tx - -w / 2 + 8), h - 4, (h - 4) / 2);
+    c.fillStyle = bounced ? "#10B981" : "#18191C";
+    c.fill();
+    c.save();
+    c.translate(tx, 0);
+    c.shadowColor = "rgba(15,23,42,0.28)";
+    c.shadowBlur = 14;
+    c.shadowOffsetY = 5;
+    c.beginPath();
+    c.arc(0, 0, 20, 0, TAU);
+    c.fillStyle = linearGrad(c, -14, -14, 16, 16, [[0, "#475569"], [0.45, "#18191C"], [1, "#090A0D"]]);
+    c.fill();
+    c.shadowBlur = 0;
+    if (!mini && (manual ? manual.left : p > 0.16)) ring(c, 0, 0, 53, manual ? manual.age / 0.2 : (p - 0.16) / 0.104, "#50665e", 2.6);
+    if (!mini && bounced) ring(c, 0, 0, 63, manual ? manual.age / 0.27 : (p - 0.58) / 0.142, "#049472", 3.6);
+    const rollAng = v * 12.8;
+    c.beginPath();
+    c.arc(Math.cos(rollAng) * 9, Math.sin(rollAng) * 9, 3.2, 0, TAU);
+    c.fillStyle = bounced ? "#6EE7B7" : "#E2E8F0";
+    c.fill();
+    c.restore();
+    if (!mini && bounced) {
+      const bp = easeOutBack(clamp(manual ? manual.age / 0.22 : (p - 0.59) / 0.15), 1.2);
+      c.save();
+      c.translate(w / 2 - 18, -50);
+      c.scale(bp, bp);
+      roundPath(c, -40, -15, 80, 30, 15);
+      c.fillStyle = "#10B981";
+      c.fill();
+      uiText(c, "100%", 0, 0.5, 15.5, "#FFFFFF", 600);
+      c.restore();
+    }
+    c.restore();
+    if (!mini) {
+      const cx = lerp(tx + 42, tx + 10, smoothstep(0, 0.1, p)) + smoothstep(0.34, 0.55, p) * 72;
+      const cy = lerp(74, 14, smoothstep(0, 0.1, p)) + smoothstep(0.34, 0.55, p) * 58;
+      drawCursor(c, cx, cy, grip, false, smoothstep(0, 0.06, p) * (1 - smoothstep(0.65, 0.8, p)));
+    }
+    c.restore();
+    return v;
+  }
+  const isDark = () => false;
+  function backdrop(c, i, p) {
+    if (i === 1 || i === 5 || i === 9) {
+      const tone = i === 1 ? [83, 166, 255] : i === 5 ? [34, 145, 190] : [123, 146, 178];
+      haze(c, X + 320 * sin(5 * p), Y, 778, 398, tone, 0.105);
+      if (i === 1) haze(c, 930, Y, 585, 388, [107, 113, 236], 0.062);
+      if (i === 9) {
+        for (let k = 0; k < 5; k++) {
+          let x = 26 + 417 * k - 259 * p;
+          poly(c, [[x, 0], [x + 114, 0], [x - 418, H], [x - 535, H]], "#e0f1ff06");
+        }
+      }
+    } else if (i === 8) {
+      for (let j = -1; j < 24; j++) {
+        line(c, [[0, 63 * j], [W, 63 * j]], "#9071210f", 2);
+        line(c, [[j * 63, 0], [j * 63, H]], "#9071210f", 2);
+      }
+    } else if (i === 6) {
+      haze(c, X - 367, Y + 39, 561, 419, [115, 191, 255], 0.17);
+      haze(c, X + 367, Y + 39, 564, 435, [255, 127, 95], 0.21);
+    }
+  }
+  function pose(i, p, mini = false) {
+    const z = [0, 3.45, 2.69, 3.12, 3.42, 3.21, 3.48, 3.43, 3.5, 3.5, 3.56][i];
+    const y = Y + [0, 64, 40, 4, 2, -25, 116, 39, 13, 41, 12][i];
+    let k = 1 + 0.043 * S(0.025, 0.916, p);
+    if (i === 2) k += 0.048 * (1 - pulse(p, 0.256, 0.201, 0.17) - pulse(p, 0.741, 0.195, 0.18));
+    if (i === 8) k += 0.039 * Ht(p - 0.6, 46, 13);
+    if (i === 10) k += 0.028 * Ht(p - 0.58, 52, 12);
+    return [X, mini ? Y : y, mini ? 3.31 : z * k];
+  }
+  const spec = { "n": 10, "key": "gravity", "name": "重力滑块", "span": 256, "initial": 0.24 };
+  const drawMaterial = drawSL10_GravityTilt;
+  /*! 画面坐标固定为 1440 × 1080。拖动时镜头停止推近，指针位置与有效滑程一一对应。 */
+  const number = spec.n;
+  const multi = number === 9;
+  const initial = spec.initial;
+  const stops = [0, 100, 100, 100, 100, 4, 12, 100, 8, 80, 100][number];
+  const oneStep = 1 / stops;
+  const gap = 13 / 80;
+  const finite = (x, fallback) => Number.isFinite(x) ? x : fallback;
+  const copy = (v) => multi ? [...v] : v;
+  const manualPhase = number === 2 ? 0.26 : 0.5;
+  const [anchorX, anchorY, zoom] = pose(number, manualPhase);
+  const factors = ["0.5×", "1×", "1.5×", "2×", "3×"];
+  const roundValue = (x) => Math.round(clamp(x) * stops) / stops;
+  function normalized(value) {
+    if (multi) {
+      const a = Array.isArray(value) ? value : initial;
+      const low = Math.min(1 - gap, roundValue(finite(a[0], initial[0])));
+      return [low, Math.max(low + gap, roundValue(finite(a[1], initial[1])))].map((n) => Math.round(n * 80) / 80);
+    }
+    return roundValue(finite(value, initial));
+  }
+  function caption(value) {
+    if (multi) return value.map((v) => "¥" + Math.round(100 + 800 * v)).join(" – ");
+    if (number === 5) return factors[Math.round(value * 4)];
+    if (number === 6) return Math.round(value * 12 + 16) + "°C";
+    if (number === 8) return Math.round(value * 8) + " / 8";
+    if (number === 3) return String(Math.round(value * 100));
+    return Math.round(value * 100) + "%";
+  }
+  function renderFrame(canvas, p, input, options = {}) {
+    const c = canvas.getContext("2d"), scale = Math.min(canvas.width / W, canvas.height / H);
+    if (!scale) return copy(initial);
+    c.save();
+    try {
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(0, 0, canvas.width, canvas.height);
+      c.setTransform(scale, 0, 0, scale, (canvas.width - W * scale) / 2, (canvas.height - H * scale) / 2);
+      c.beginPath();
+      c.rect(0, 0, W, H);
+      c.clip();
+      if (!options.transparent) bg(c, number, p, input);
+      const [x, y, k] = pose(number, p);
+      let result;
+      place(c, x, y, k, 0, () => {
+        result = drawMaterial(c, p * BAR, input);
+        if (input?.focus) {
+          const hx = ((multi ? input.value[input.handle] : input.value) - 0.5) * spec.span;
+          c.save();
+          if (number === 10) c.rotate(input.tilt);
+          c.setLineDash([4, 3]);
+          const dark = isDark(number, p, input);
+          dot(c, hx, 0, number === 3 ? 52 : number === 4 ? 45 : 34, null, dark ? "#a4ddff" : "#1358cf", 1.9);
+          c.restore();
+        }
+      });
+      if (options.labels !== false) cap(c, number, p, 1, input);
+      return result;
+    } finally {
+      c.restore();
+    }
+  }
+  function demo(canvas, phase, options) {
+    return renderFrame(canvas, clamp(finite(phase, 0)), null, options);
+  }
+  function idle(value) {
+    return {
+      value,
+      time: 0,
+      hit: 0,
+      down: false,
+      spring: 0,
+      velocity: 0,
+      tilt: 0,
+      age: 3,
+      left: false,
+      full: value === 1,
+      handle: 0,
+      slot: Math.round(value * stops) || 0
+    };
+  }
+  function drawValue(canvas, value, options) {
+    return renderFrame(canvas, manualPhase, idle(normalized(value)), options);
+  }
+  /*! 每次挂载只管理传入的画布。销毁时收回事件监听、无障碍节点和动画。 */
+  const mounted = new WeakMap();
+  function mount(canvas, options = {}) {
+    mounted.get(canvas)?.destroy();
+    const controls = [canvas], listeners = [];
+    const oldAttrs = ["tabindex", "role", "aria-label", "aria-valuenow", "aria-valuetext", "aria-valuemin", "aria-valuemax", "aria-orientation"].map((attr) => [attr, canvas.getAttribute(attr)]);
+    const oldTouch = canvas.style.touchAction;
+    canvas.style.touchAction = "none";
+    if (multi) {
+      const high = document.createElement("span");
+      high.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)";
+      canvas.after(high);
+      controls.push(high);
+    }
+    const secondary = number === 2 || number === 5 || number === 8 || number === 10;
+    const staticMotion = options.reducedMotion ?? matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let current = normalized(options.value), state = idle(copy(current)), active = options.active !== false;
+    let pointer = null, moving = false, lastX = 0, lastTick = -10, lastWhen = 0, frame = 0, remove = false;
+    let impulse = 0, velocity = 0, tiltSpeed = 0, speed = 0, now = 0, elapsed = 0, origin = 0;
+    // 连续滑轨直接跟手，按下远处目标时才用弹簧接近。松手保留当前速度。
+    const discrete=number===5||number===8;
+    let aim=copy(current), settling=false, contact=null, deferredRelease=false, prevPoint=null, lastTurn=-1e5, lastSign=0;
+    const sample=()=>multi?state.value[state.handle]:state.value;
+    function arrive(){
+      if(!contact)return;
+      state.slot=Math.round(current*stops);hit(contact.dir);
+      notify('contact',1);
+      contact=null;
+    }
+    const listen = (el, name, fn) => {
+      el.addEventListener(name, fn);
+      listeners.push(() => el.removeEventListener(name, fn));
+    };
+    const notify = (type, power = 1, extra = 0) => options.onSound?.(type, copy(current), power, state.handle, extra);
+    function accessible() {
+      controls.forEach((el, j) => {
+        const low = multi ? j ? Math.round(100 + 800 * (current[0] + gap)) : 100 : number === 6 ? 16 : 0;
+        const high = multi ? j ? 900 : Math.round(100 + 800 * (current[1] - gap)) : number === 6 ? 28 : stops;
+        const pos = multi ? Math.round(100 + 800 * current[j]) : Math.round(current * stops) + (number === 6 ? 16 : 0);
+        el.setAttribute("aria-valuemin", low);
+        el.setAttribute("aria-valuemax", high);
+        el.setAttribute("aria-valuenow", pos);
+        el.setAttribute("aria-valuetext", multi ? pos + " 元" : caption(current));
+      });
+    }
+    function draw2() {
+      if (!active || remove) return;
+      renderFrame(canvas, manualPhase, state, options);
+    }
+    function request() {
+      if (!remove && active && !frame && !document.hidden) frame = requestAnimationFrame(advance);
+    }
+    function hit(dir = 1) {
+      state.age = 0;
+      impulse = dir < 0 ? -1 : 1;
+      state.hit = 1;
+    }
+    function advance(t) {
+      frame = 0;
+      if (!active || remove || document.hidden) return;
+      const dt = now ? clamp((t - now) / 1e3, 1e-3, 0.052) : 1 / 60;
+      now = t;
+      elapsed += dt;
+      state.time = staticMotion ? 0 : elapsed;
+      state.age += dt;
+      state.hit = staticMotion ? 0 : Math.exp(-12 * state.age);
+      state.spring = staticMotion ? 0 : impulse * Ht(state.age, 36, 9);
+      speed *= Math.exp(-dt * 10);
+      state.velocity = staticMotion ? 0 : speed;
+      let unsettled = false;
+      if(!secondary && settling){
+        const steps=Math.ceil(dt*240), h=dt/steps;
+        let pos=sample();
+        const goal=multi?aim[state.handle]:aim;
+        for(let j=0;j<steps;j++){
+          velocity+=((goal-pos)*1470-72*velocity)*h;
+          pos+=velocity*h;
+        }
+        if(Math.abs(goal-pos)<.00038&&Math.abs(velocity)<.019||staticMotion){pos=goal;velocity=0;settling=false}
+        else unsettled=true;
+        if(multi)state.value[state.handle]=pos;else state.value=pos;
+        state.velocity=clamp(velocity,-4,4);
+        if(deferredRelease&&(!settling||Math.abs(goal-pos)<.016)){
+          hit(speed);notify('release',.45);deferredRelease=false;
+        }
+      }
+      if (secondary && !(number === 2 && state.down)) {
+        const gravity = number === 10;
+        const steps = Math.ceil(dt * 240), h = dt / steps;
+        for (let i = 0; i < steps; i++) {
+          const distance = current - state.value;
+          const stiffness = gravity ? 60 : number === 2 ? 570 : number === 5 ? 1060 : 1240;
+          const damping = gravity ? 10.6 : number === 2 ? 16.3 : number === 5 ? 38 : 39;
+          velocity += (distance * stiffness - velocity * damping) * h;
+          const old=state.value;
+          state.value += velocity * h;
+          if(contact&&((current-old)*(current-state.value)<=0||Math.abs(state.value-current)<.0045))arrive();
+          if (gravity) {
+            const tiltTarget = clamp(distance * 0.59 + velocity * 0.034, -0.236, 0.236);
+            tiltSpeed += ((tiltTarget - state.tilt) * 265 - tiltSpeed * 23) * h;
+            state.tilt += tiltSpeed * h;
+            if (state.value >= 1 && velocity > 0 || state.value <= 0 && velocity < 0) {
+              const wall = state.value >= 1 ? 1 : 0;
+              state.value = wall;
+              if (Math.abs(velocity) > 0.092) {
+                hit(wall ? 1 : -1);
+                state.full = wall === 1 && current === 1;
+                state.left = wall === 0 && current === 0;
+                options.onSound?.("impact",wall,Math.min(1, Math.abs(velocity) * 0.68),state.handle);
+              }
+              velocity = Math.abs(velocity) < 0.09 ? 0 : -velocity * 0.37;
+            }
+          }
+        }
+        if (staticMotion || Math.abs(current - state.value) < 25e-5 && Math.abs(velocity) < 6e-3) {
+          state.value = current;
+          velocity = 0;
+          if (gravity) state.full = current === 1;
+          if(contact)arrive();
+        } else unsettled = true;
+        if (gravity && (Math.abs(state.tilt) > 3e-4 || Math.abs(tiltSpeed) > 3e-3) && !staticMotion) unsettled = true;
+        else if (gravity) state.tilt = tiltSpeed = 0;
+      }
+      const point=sample();
+      if(prevPoint!==null && !staticMotion){
+        const rate=clamp((point-prevPoint)/dt,-6.5,6.5);
+        // 普通滑钮抬手后保留余速，不再重新触发滑动声。重力球和磁吸控件仍在运动。
+        if(Math.abs(rate)>.046&&(state.down||deferredRelease||discrete||number===10)){
+          options.onSound?.('drag',copy(state.value),rate,state.handle);
+          if(number===6&&Math.abs(rate)>.13){
+            const dir=Math.sign(rate);
+            if(dir!==lastSign&&lastSign&&t-lastTurn>83){hit(dir);notify('turn');lastTurn=t}
+            lastSign=dir;
+          }
+        }
+      }
+      prevPoint=point;
+      draw2();
+      if (unsettled || !staticMotion && (state.age < 0.8 || Math.abs(speed) > 0.01 || number === 1 || number === 9)) request();
+      else now = 0;
+    }
+    function setValue(value, emit = false) {
+      const next = normalized(value);
+      const before = multi ? current[state.handle] : current, after = multi ? next[state.handle] : next;
+      const changed = multi ? next.some((v, i) => v !== current[i]) : next !== current;
+      if (!changed) return;
+      current = next;
+      if(discrete&&emit){
+        contact={dir:Math.sign(after-before)};
+        if(staticMotion)arrive();
+      }else state.slot=Math.round(after*stops);
+      if (!secondary || staticMotion || number === 2 && state.down) {
+        aim=copy(current);
+        const jump=emit&&!secondary&&!staticMotion&&!moving&&Math.abs(after-before)>.093;
+        if(jump)settling=true;
+        else if(!(settling&&emit&&state.down&&!moving)){
+          state.value=copy(current);settling=false;velocity=0;
+        }
+      }
+      if (number === 10) {
+        state.full = current === 1 && (staticMotion || state.value === 1);
+        state.left = false;
+      }
+      if (emit) {
+        const precise = number === 5 || number === 6 || number === 8;
+        if (!discrete&&number!==10&&(precise||!state.down||after===0||after===1))hit(after-before);
+        if(number===10&&staticMotion&&(after===0||after===1))notify("impact",.7);
+        const cell = number === 3 ? 40 : number === 9 ? 16 : number === 7 ? 4 : 10;
+        if (precise || !state.down || Math.round(after * cell) !== Math.round(before * cell)) {
+          const stamp = performance.now();
+          if (stamp - lastTick > 33 || after === 1 || after === 0 || number===7&&(after>=.5)!==(before>=.5)) {
+            notify("step", precise || !state.down ? 0.93 : 0.48, (after>=.5)!==(before>=.5)?1:0);
+            lastTick = stamp;
+          }
+        }
+      }
+      accessible();
+      request();
+      if (emit) options.onInput?.(copy(current));
+    }
+    function activate() {
+      if (remove) return;
+      if (!active) {
+        active = true;
+        now = 0;
+        state = idle(copy(current));
+        aim=copy(current);prevPoint=null;contact=null;settling=deferredRelease=false;lastSign=0;
+        velocity = tiltSpeed = speed = impulse = 0;
+        options.onActivate?.();
+        accessible();
+        draw2();
+        request();
+      }
+    }
+    function reset(value = initial) {
+      current = normalized(value);
+      state = idle(copy(current));
+      aim=copy(current);prevPoint=null;contact=null;settling=deferredRelease=false;lastSign=0;
+      velocity = tiltSpeed = speed = impulse = now = 0;
+      accessible();
+      draw2();
+      request();
+    }
+    function coordinate(e) {
+      const box = canvas.getBoundingClientRect();
+      const scale = Math.min(canvas.width / W, canvas.height / H) * box.width / canvas.width;
+      return 0.5 + (e.clientX - box.left - box.width * 0.5) / (scale * zoom * spec.span);
+    }
+    function changeAt(raw) {
+      if (multi) {
+        const v = copy(current);
+        if (state.handle === 0) v[0] = clamp(raw, 0, v[1] - gap);
+        else v[1] = clamp(raw, v[0] + gap, 1);
+        setValue(v, true);
+      } else setValue(raw, true);
+    }
+    function move(e) {
+      if (e.pointerId !== pointer) return;
+      const raw = coordinate(e), ts = e.timeStamp, diff = raw - lastX;
+      if (Math.abs(diff) > 1e-5) {
+        const v = clamp(diff * 1e3 / Math.max(6, ts - lastWhen), -4.1, 4.1);
+        if (v * speed < -0.65 && number === 6) hit(v);
+        speed = 0.52 * speed + 0.48 * v;
+        if (Math.abs(raw - origin) > 5e-3) moving = true;
+      }
+      lastX = raw;
+      lastWhen = ts;
+      changeAt(raw);
+      // 温度和金额的显示数值有档距，指下的滑钮仍按浮点位置移动。
+      if(moving&&!secondary&&!staticMotion){
+        if(multi){
+          const k=state.handle,lo=k?current[0]+gap:0,hi=k?1:current[1]-gap;
+          state.value[k]=clamp(raw,lo,hi);
+        }else state.value=clamp(raw);
+        velocity=0;settling=false;aim=copy(current);
+      }
+      if (number === 2) {
+        const out = raw - clamp(raw);
+        state.value = out ? clamp(raw) + Math.sign(out) * 0.279 * (1 - Math.exp(-Math.abs(out) * 5.8)) : current;
+      }
+      // 高频指针事件合并到同一重绘帧。
+      request();
+    }
+    function release(e) {
+      if (e.pointerId !== pointer) return;
+      if (e.type === "pointerup" && Math.abs(coordinate(e) - lastX) > 1e-5) move(e);
+      const id = pointer;
+      pointer = null;
+      state.down = false;
+      if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+      if (!active || remove) return;
+      if(!secondary&&moving&&!staticMotion){
+        aim=copy(current);settling=true;velocity=clamp(speed*.21,-.34,.34);
+      }
+      if (number === 2 && state.value !== current) {
+        velocity = 0;
+        hit(state.value < 0 ? 1 : -1);
+        notify("spring",clamp(Math.abs(state.value-current)*4,.25,1));
+      } else if (!moving && settling && !secondary) {
+        deferredRelease=true;
+      } else if (number !== 10 && number !== 5 && number !== 8) {
+        hit(speed);
+        notify("release", moving ? 0.62 : 0.45);
+      }
+      moving = false;
+      request();
+      if (e.type !== "pointercancel") options.onChange?.(copy(current));
+    }
+    listen(canvas, "pointerdown", (e) => {
+      if (e.button !== 0 || pointer !== null || !e.isPrimary) return;
+      e.preventDefault();
+      activate();
+      pointer = e.pointerId;
+      canvas.setPointerCapture(pointer);
+      origin = lastX = coordinate(e);
+      lastWhen = e.timeStamp;
+      state.handle = multi && Math.abs(current[1] - origin) < Math.abs(current[0] - origin) ? 1 : 0;
+      if(multi)state.value[1-state.handle]=current[1-state.handle];
+      prevPoint=sample();lastSign=0;deferredRelease=false;
+      controls[state.handle].focus({ preventScroll: true });
+      state.focus = false;
+      state.down = true;
+      moving = false;
+      speed = 0;
+      if (number === 2) velocity = 0;
+      notify("press", 0.44);
+      move(e);
+    });
+    listen(canvas, "pointermove", move);
+    for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) listen(canvas, event, release);
+    controls.forEach((el, j) => {
+      el.tabIndex = 0;
+      el.setAttribute("role", "slider");
+      el.setAttribute("aria-orientation", "horizontal");
+      el.setAttribute("aria-label", spec.name + (multi ? j ? "上限" : "下限" : ""));
+      listen(el, "focus", () => {
+        if (!active && el.matches(":focus-visible")) activate();
+        state.handle = j;
+        state.focus = true;
+        draw2();
+      });
+      listen(el, "blur", () => {
+        state.focus = false;
+        draw2();
+      });
+      listen(el, "keydown", (e) => {
+        const step = oneStep * (e.shiftKey ? Math.min(10, Math.max(1, Math.round(stops / 10))) : 1);
+        const jump = Math.max(oneStep, Math.round(stops * 0.1) * oneStep);
+        const dx = { ArrowLeft: -step, ArrowRight: step, ArrowDown: -step, ArrowUp: step, PageDown: -jump, PageUp: jump };
+        if (!Object.prototype.hasOwnProperty.call(dx, e.key) && !["Home", "End"].includes(e.key)) return;
+        e.preventDefault();
+        activate();
+        state.handle = j;prevPoint=sample();deferredRelease=false;
+        state.focus = true;
+        const x = multi ? current[j] : current;
+        changeAt(e.key === "Home" ? 0 : e.key === "End" ? 1 : x + dx[e.key]);
+        draw2();
+        options.onChange?.(copy(current));
+      });
+    });
+    listen(document, "visibilitychange", () => {
+      now = 0;
+      if (!document.hidden) request();
+    });
+    const api = {
+      get value() {
+        return copy(current);
+      },
+      get active() {
+        return active;
+      },
+      set value(v) {
+        activate();
+        setValue(v);
+      },
+      get description() {
+        return caption(current);
+      },
+      reset,
+      activate,
+      draw: draw2,
+      pause() {
+        if (pointer !== null && canvas.hasPointerCapture(pointer)) canvas.releasePointerCapture(pointer);
+        pointer = null;
+        state.down = false;
+        active = false;
+        cancelAnimationFrame(frame);
+        frame = now = 0;
+      },
+      destroy() {
+        remove = true;
+        api.pause();
+        listeners.forEach((off) => off());
+        if (multi) controls[1].remove();
+        for (const [attr, v] of oldAttrs) {
+          if (v === null) canvas.removeAttribute(attr);
+          else canvas.setAttribute(attr, v);
+        }
+        canvas.style.touchAction = oldTouch;
+        mounted.delete(canvas);
+      }
+    };
+    mounted.set(canvas, api);
+    accessible();
+    draw2();
+    request();
+    return api;
+  }
+  window.XiaxiaSliders = window.XiaxiaSliders || {};
+  window.XiaxiaSliders[spec.key] = Object.freeze({ mount, draw: drawValue, demo, caption });
+})();
+// AI闯 | 合成器。浏览器即时交互、演示和离线混音共用这一组音色。
+// 所有激励都来自阻尼振动、调频和带通噪声，无录音采样。
+function aiChuangVoices(rate=44100){
+  const {abs,sin,cos,exp,log,pow,max,min,sqrt}=Math, tau=2*Math.PI, dt=1/rate;
+  const sounds=new Map(),C=261.625565;
+  function make(key){
+    let a,seed=12347;
+    for(const ch of key)seed=(Math.imul(seed,31)+ch.charCodeAt(0))|0;
+    function rand(){seed=Math.imul(seed,1664525)+1013904223|0;return seed/2147483648}
+    function begin(len){a=new Float32Array(Math.ceil(rate*len))}
+    // 简短的击发，弯音在接触后回落。复合共鸣使用少量非谐波倍频。
+    function tone(hz,gain,decay,attack=.001,bend=0,fall=.013,start=0,fm=0,ratio=2){
+      let phase=0,v=gain,r=exp(-dt/decay),p=1,u=exp(-dt/attack),d=bend,h=exp(-dt/fall),m=fm;
+      const w=tau*hz*dt,end=min(a.length,Math.ceil((start+decay*8)*rate)),f=exp(-dt/(decay*.46));
+      for(let i=Math.round(start*rate);i<end;i++){
+        phase+=w*(1+d);
+        a[i]+=v*(1-p)*(fm?sin(phase+m*sin(phase*ratio)):sin(phase));
+        v*=r;p*=u;d*=h;m*=f;
+      }
+    }
+    // 动态中心频率双二阶带通。归一化不同频带和共振宽度下的冲击。
+    function noise(f1,f2,q,gain,attack,decay,start=0,duration=decay*6,wobble=0){
+      const n=Math.ceil(duration*rate),from=Math.round(start*rate),to=min(from+n,a.length);
+      let x1=0,x2=0,y1=0,y2=0,c1=0,c2=0,k=0,amp=1,v=gain,p=1;
+      const r=exp(-dt/decay),ar=exp(-dt/attack);
+      for(let i=from,j=0;i<to;i++,j++){
+        if(!(j&31)){
+          const v=j/n,f=f1*pow(f2/f1,v)*(1+wobble*sin(tau*v*4.4));
+          const omega=tau*min(rate*.465,f)*dt,alpha=sin(omega)/(2*q);
+          k=alpha/(1+alpha);c1=2*cos(omega)/(1+alpha);c2=(alpha-1)/(alpha+1);
+          amp=1/sqrt(k+.002);
+        }
+        const x=rand(),y=k*(x-x2)+c1*y1+c2*y2;
+        x2=x1;x1=x;y2=y1;y1=y;
+        const fade=min(1,(to-i)/(.02*rate));
+        a[i]+=amp*y*v*(1-p)*fade;
+        v*=r;p*=ar;
+      }
+    }
+    function modes(base,vol,decay,list,initial=.001,offset=0){
+      for(const [ratio,level,life=1] of list)tone(base*ratio,vol*level,decay*life,initial,.018,.0021,offset);
+    }
+    function body(f=430,g=1,at=0){tone(f,g,.014,.00053,.55,.004,at);tone(f*1.81,.35*g,.007,.0004,.18,.003,at)}
+    function pin(f=2600,v=.35,at=0){noise(f,f*.7,1.4,v,.00025,.0032,at,.021)}
+    switch(key){
+      case 'down':
+        begin(.073);body(332,.86);pin(1740,.31);tone(135,.26,.015,.0012);break;
+      case 'up':
+        begin(.075);body(545,.95);pin(2360,.26);tone(1326,.16,.01,.0012);break;
+      case 'key':
+        begin(.066);pin(3420,.41);body(644,.69);noise(1630,995,2,.25,.0008,.0063);tone(211,.36,.009,.001);break;
+      case 'tock':
+        begin(.072);body(770,.44);pin(2770,.47);tone(1518,.38,.009,.00034,-.075,.001);break;
+      case 'tick':
+        begin(.046);tone(956,.65,.004,.0004,.31,.0017);tone(1975,.24,.0049,.00032);pin(3190,.31);break;
+      case 'catch':
+        begin(.133);pin(2240,.47);body(328,1);tone(128,.49,.023,.0006,.4,.009);
+        tone(802,.22,.017,.0014,.2,.008,.003);tone(1430,.14,.007,.0007);break;
+      case 'switchOn':
+      case 'switchOff':{
+        const on=key==='switchOn';begin(.125);
+        body(on?365:545,.38);pin(2300,.17);
+        const hit=on?.019:.015;
+        body(on?633:346,.92,hit);pin(on?2920:1560,.39,hit);
+        tone(on?1045:713,.25,.015,.0009,.08,.003,hit);
+        tone(on?220:173,.42,.019,.00091,.52,.005,hit);break;
+      }
+      case 'check':
+        begin(.205);pin(2340,.22);body(441,.63);tone(781,.40,.027,.0018,-.136,.006);
+        tone(1174,.21,.026,.0014,-.18,.006,.031);break;
+      case 'love':
+        begin(.36);tone(327,.76,.035,.003,-.55,.008,0,.14);
+        tone(784,.35,.06,.002,-.2,.012,.026);
+        tone(1175,.18,.055,.003,0,.01,.061);pin(3260,.16);break;
+      case 'glass':
+        begin(.295);pin(3650,.23);body(698,.68);
+        modes(1046,.43,.05,[[1,1],[1.492,.22,.66],[2.65,.17,.34],[4.15,.07,.28]],.001);break;
+      case 'detent':
+        begin(.129);pin(3080,.55);body(301,.74);tone(186,.43,.019,.00053,.18,.006);
+        modes(1245,.65,.012,[[1,1],[1.71,.42,.62],[2.76,.12,.7]],.00055);
+        pin(1990,.17,.011);tone(610,.26,.012,.00023,.05,.003,.012);break;
+      case 'spring':
+        begin(.456);pin(1770,.18);tone(135,.83,.042,.0012,.87,.017);
+        for(let i=0;i<3;i++){
+          let phase=0;
+          for(let j=0;j<a.length;j++){
+            const t=j*dt,f=(208+i*207)*(1+.36*exp(-t*11)*cos(t*54)+.36*exp(-t*10));
+            phase+=tau*f*dt;
+            a[j]+=(1-exp(-t*530))*exp(-t*(12+4*i))*sin(phase)*(1-.3*cos(t*50))*.8/(i+1);
+          }
+        }
+        break;
+      case 'pop':
+        begin(.172);pin(1580,.16);tone(521,.753,.026,.002,-.48,.014);
+        tone(1130,.2,.016,.0009,-.77,.012);tone(201,.43,.022,.003,-.34,.012);break;
+      case 'drop':
+        begin(.3);tone(229,.44,.018,.002,.55,.008);
+        tone(885,.68,.037,.003,-.66,.018);tone(1720,.152,.025,.004,-.69,.019);
+        tone(1384,.152,.021,.004,-.47,.012,.061);noise(2710,1500,1,.085,.003,.027);break;
+      case 'block':
+        begin(.159);pin(2870,.47);tone(146,.56,.026,.001,1.1,.009);
+        modes(402,.78,.018,[[1,1],[1.81,.51,.87],[2.69,.37,.64],[4.34,.23,.64]],.00055);
+        noise(865,421,1.4,.29,.0005,.011);break;
+      case 'steel':
+        begin(.29);body(182,.85);pin(2460,.49);tone(94,.53,.034,.0012,.78,.011);
+        modes(690,.55,.037,[[1,1],[1.67,.54,1.17],[2.91,.29,.68],[4.55,.26,.58],[6.823,.12,.47]],.0006);
+        noise(776,322,2,.17,.0006,.012);break;
+      case 'silver':
+        begin(.213);pin(2900,.51);body(390,.62);
+        modes(1140,.55,.032,[[1,1],[2.13,.35,1.18],[3.62,.15,.58],[4.26,.07,.61]],.00075);break;
+      case 'spark':
+        begin(.57);modes(1046,.73,.105,[[1,1],[2.001,.25,.64],[3.016,.055,.81],[4.41,.013,.35]],.003);
+        noise(4912,3500,1,.055,.002,.024);break;
+      case 'whoosh':
+      case 'wing':
+      case 'slide':
+      case 'gust':{
+        const w=key==='wing',g=key==='gust',s=key==='slide';
+        const l=w?.158:g?.98:s?.23:.47;begin(l);
+        noise(w?725:g?174:360,g?1880:w?2635:1730,1.08,.48,l*.11,l*.58,0,l,.08);
+        noise(g?1470:3060,g?3620:610,1.48,w?.31:.225,l*.26,l*.53,0,l,.1);
+        noise(121,365,.77,.37,l*.24,l*.35,0,l);
+        for(let i=0;i<a.length;i++)a[i]*=pow(max(0,sin(Math.PI*i/a.length)),w?1.05:1.8);
+        break;
+      }
+      case 'thread':
+        begin(1.08);noise(690,4340,2.4,.116,.225,.69,0,1.08,.09);
+        for(let j=0;j<11;j++)tone(392*pow(2,[0,3,7,10,12,15,19,22,24,27,31][j]/12),.14,.101,.019,-.04,.041,j*.058);
+        break;
+      case 'bloom':
+        begin(1.45);noise(5640,1320,1,.11,.021,.266);
+        tone(109,.72,.136,.005,1.04,.047);
+        for(let j=0;j<5;j++)tone(392*pow(2,[0,7,12,15,19][j]/12),.245,.30,.008,.006,.1,.012*j,.16,3.01);
+        break;
+      case 'swipe':
+        begin(.24);noise(330,1320,1.4,.67,.014,.046);noise(2360,741,1,.14,.027,.049);
+        tone(230,.46,.041,.008,.64,.041);break;
+      case 'snap':
+        begin(.206);pin(4430,.78);tone(426,1,.013,.00024,.3,.003);
+        noise(1850,1540,1.25,.68,.0004,.018);noise(4810,2440,1,.38,.00065,.027,.009);
+        body(246,.46,.014);break;
+      case 'kick':
+        begin(.376);tone(53,1,.116,.00087,2.68,.016);tone(106,.23,.055,.001,1.94,.018);
+        tone(892,.28,.0046,.00034,2.75,.0038);pin(2520,.18);break;
+      case 'clap':
+        begin(.25);
+        for(const j of [0,.007,.013,.021]){
+          noise(1480,965,1.38,.67,.0004,j>.02?.037:.00255,j);
+          noise(4300,2600,1.1,.28,.0003,j>.02?.019:.0024,j);
+        }
+        tone(184,.38,.029,.001,.41,.004);break;
+      case 'hat':
+      case 'openHat':{
+        const decay=key==='hat'?.016:.065;
+        begin(decay*6);noise(7200,5950,1.87,.43,.00046,decay);
+        noise(10300,8910,1.3,.51,.00022,decay*.87);
+        for(let f of [5705,6840,8283,9557,12353])tone(f,.088,decay,.00036,0,.01,0,.65,1.031);
+        break;
+      }
+      case 'rim':
+        begin(.112);noise(2450,1180,2.6,.37,.00026,.011);tone(713,.54,.014,.0008,.19,.007);tone(457,.54,.011,.00054);break;
+      case 'bass':
+        begin(.57);tone(C/4,.99,.233,.002,.1,.018,0,.77,1);tone(C/2,.28,.082,.003,.09,.018);
+        tone(C*.75,.152,.079,.0014,.1,.013,0,.5);break;
+      case 'pluck':
+        begin(.66);tone(C,.67,.148,.0028,.004,.02,0,.34,1.997);
+        tone(C*2,.255,.064,.0024,.011,.012);tone(C*3.008,.132,.049,.001);
+        tone(C*5.023,.066,.032,.002);noise(1517,871,1.6,.075,.00083,.018);break;
+      case 'reed':
+        begin(.696);
+        for(let det of [.995,1.006]){
+          for(let j=1;j<=8;j++){
+            const k=[0,.51,.237,.147,.086,.063,.034,.026,.024][j];
+            tone(C*det*j,k,.192/(1+.26*j),.009+.0014*j,-.076,.011);
+          }
+        }
+        noise(1350,1041,2,.06,.004,.047);break;
+      case 'pad':
+        begin(3.1);
+        for(let det of [.996,1.003]){
+          tone(C*det,.48,1,.084,.003,.17,0,.17,2.004);
+          tone(C*det*2,.115,.82,.062);tone(C*det*3,.052,.456,.055);
+        }break;
+      default:throw Error('Unknown voice '+key);
+    }
+    let dc=0,peak=1e-7;
+    for(let i=0;i<a.length;i++){
+      dc+=.0028*(a[i]-dc);a[i]=(a[i]-dc)*min(1,(a.length-i)/min(a.length*.22,rate*.025));
+      peak=max(peak,abs(a[i]));
+    }
+    for(let i=0;i<a.length;i++)a[i]/=peak;
+    return a;
+  }
+  function get(name){if(!sounds.has(name))sounds.set(name,make(name));return sounds.get(name)}
+  return {get,rate};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports=aiChuangVoices;
+// 实时交互。首次手势后才建立音频上下文，触控音、演示音效和配乐可独立淡入淡出。
+const AiChuangAudio=(()=>{
+  const clamp=(v,lo=0,hi=1)=>Math.min(hi,Math.max(lo,v));
+  const supported=!!(window.AudioContext||window.webkitAudioContext);
+  const voices=aiChuangVoices(44100),buffers=new Map(),played=new Map();
+  let ac,ui,fxBus,musicBus,enabled=true,music=true,seq=0,brush=null;
+  try{enabled=localStorage.getItem('luma.fx')!=='0';music=localStorage.getItem('luma.music')!=='0'}catch{}
+  if(!supported)enabled=music=false;
+  const save=(key,v)=>{try{localStorage.setItem('luma.'+key,v?'1':'0')}catch{}};
+  const gain=(parent,level)=>{
+    const g=ac.createGain();g.gain.value=level;g.connect(parent);return g;
+  };
+  function open(){
+    try{
+      if(!ac){
+        const Context=window.AudioContext||window.webkitAudioContext;
+        if(!Context)return;
+        ac=new Context({latencyHint:'interactive'});
+        ui=gain(ac.destination,enabled?.83:0);
+        fxBus=gain(ac.destination,enabled?.855:0);musicBus=gain(ac.destination,music?.855:0);
+        // 一个无声样本用于同一次用户手势内启动移动设备的音频输出。
+        const first=ac.createBufferSource();first.buffer=ac.createBuffer(1,1,ac.sampleRate);first.connect(ui);first.start();
+      }
+      if(ac.state!=='running')ac.resume().catch(()=>{});
+    }catch{return}
+  }
+  for(const type of ['pointerdown','touchend','keydown','click'])document.addEventListener(type,()=>{
+    if(ac?.state!=='running')open();
+  },{capture:true,passive:true});
+  function setFX(on){
+    if(!supported||enabled===!!on)return;
+    enabled=!!on;save('fx',enabled);
+    if(ac){
+      const time=ac.currentTime;
+      ui.gain.setTargetAtTime(enabled?.83:0,time,.006);fxBus.gain.setTargetAtTime(enabled?.855:0,time,.008);
+      if(!enabled)stopMotion();
+    }
+  }
+  function setMusic(on){
+    if(!supported||music===!!on)return;
+    music=!!on;save('music',music);
+    if(ac)musicBus.gain.setTargetAtTime(music?.855:0,ac.currentTime,.012);
+  }
+  function stereo(node,pan,to){
+    if(!ac.createStereoPanner){node.connect(to);return}
+    const p=ac.createStereoPanner();p.pan.value=clamp(pan,-.85,.85);node.connect(p);p.connect(to);return p.pan;
+  }
+  function buffer(name){
+    if(buffers.has(name))return buffers.get(name);
+    const pcm=voices.get(name),b=ac.createBuffer(1,pcm.length,voices.rate);
+    b.getChannelData(0).set(pcm);buffers.set(name,b);return b;
+  }
+  function tap(sound,level=.22,pitch=1,pan=0,gap=0,key=sound,delay=0){
+    if(!enabled||!ac||document.hidden)return;
+    const when=performance.now();
+    if(gap&&when-(played.get(key)??-1e4)<gap)return;
+    played.set(key,when);
+    const b=ac.createBufferSource();
+    b.buffer=buffer(sound);
+    // 连续输入保持同一种触感，细小偏移避免完全相同的波形叠加。
+    b.playbackRate.value=pitch*(1+.018*Math.sin(++seq*2.39996));
+    const amp=ac.createGain();amp.gain.value=level*(.98+.02*Math.cos(seq*3.7));
+    b.connect(amp);stereo(amp,pan,ui);b.start(ac.currentTime+delay);
+  }
+  function stopMotion(){
+    if(!brush)return;
+    const now=ac.currentTime,q=brush;brush=null;clearTimeout(q.timer);
+    q.vol.gain.cancelScheduledValues(now);
+    q.vol.gain.setTargetAtTime(0,now,.008);
+    q.src.stop(now+.055);q.osc.stop(now+.055);
+  }
+  function initTexture(){
+    if(!buffers.has('grain')){
+      const noise=ac.createBuffer(1,32768,44100),d=noise.getChannelData(0);let x=774492;
+      for(let j=0;j<d.length;j++){x=Math.imul(1664525,x)+1013904223|0;d[j]=x/2147483648}
+      buffers.set('grain',noise);
+    }
+    const src=ac.createBufferSource();src.buffer=buffers.get('grain');src.loop=true;
+    const bp=ac.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.34;
+    const vol=ac.createGain();vol.gain.value=0;const pan=stereo(vol,0,ui);
+    const osc=ac.createOscillator(),v=gain(vol,0);osc.type='sine';osc.connect(v);
+    src.connect(bp);bp.connect(vol);src.start();osc.start();
+    return {src,osc,bp,vol,pan,v};
+  }
+  // 声音在相邻两帧间平滑过渡。每次更新都设置自然衰减，停手或丢失指针后不会留下持续声。
+  function glide(kind,x,velocity,side=0){
+    if(!enabled||!ac||document.hidden||Math.abs(velocity)<.038)return;
+    const speed=clamp(Math.abs(velocity)/2.75)**.54;
+    const [hz,travel,amount,tone,q]=({
+      1:[495,957,.139,.282,1.99],2:[445,385,.137,.24,1.85],3:[1450,1680,.095,.055,2.63],
+      4:[445,543,.105,.26,1.52],5:[849,892,.083,.05,1.21],6:[532,689,.081,.14,1.83],
+      7:[416,1354,.133,.095,1.13],8:[441,675,.109,.083,1.05],9:[980,1348,.115,.042,2.28],
+      10:[159,328,.213,.084,1.7],dial:[825,446,.066,.09,1.3],light:[869,1120,.106,.127,1.88]
+    })[kind]||[732,582,.1,.1,1.5];
+    const pos=clamp(x),u=kind===10?speed:pos;
+    const clock=ac.currentTime,h=brush||(brush=initTexture());
+    const set=(param,value,dt=.016)=>{
+      if(!param)return;
+      param.cancelScheduledValues(clock);param.setTargetAtTime(value,clock,dt);
+    };
+    set(h.bp.frequency,hz+travel*u+138*speed);
+    set(h.bp.Q,q);set(h.osc.frequency,(kind===10?98:189)+(kind===1?339:191)*u+51*speed);
+    set(h.v.gain,tone);set(h.pan,clamp(.93*(pos-.5)+side*.21,-.76,.76),.012);
+    set(h.vol.gain,amount*speed,.008);h.vol.gain.setTargetAtTime(0,clock+.024,.017);
+    clearTimeout(h.timer);h.timer=setTimeout(stopMotion,145);
+  }
+  function slider(id,kind,value,power=1,side=0,extra=0){
+    const x=clamp(Array.isArray(value)?value[side]:value);
+    const pan=clamp((x-.5)*1.11+(id===9?(side?.23:-.23):0),-.77,.77);
+    const rate=.89+.23*x;
+    if(kind==='press'){stopMotion();tap('down',.174,rate,pan,28);return}
+    if(kind==='drag'){glide(id,x,power,id===9?side*2-1:0);return}
+    if(kind==='turn'){tap('drop',.245,.74+x*.45,pan,82);return}
+    if(kind==='contact'){
+      if(id===5)tap('detent',.329,rate,pan,41);
+      if(id===8){
+        tap('block',x===1?.375:.263,x===1?.813:rate,pan,33);
+        if(x===1)tap('check',.197,1.193,.31,100,'full',.046);
+      }
+      return;
+    }
+    if(kind==='impact'){
+      const amp=.156+.248*clamp(power);
+      tap('steel',amp,.877+.22*(1-clamp(power)),pan,58);
+      if(x===1&&power>.22)tap('check',.115,1.013,.17,326,'steel-full',.075);
+      return;
+    }
+    if(kind==='step'){
+      if(id===5||id===8||id===10)return;
+      if(id===6){tap('tick',.095,rate,pan,63);return}
+      if(id===3){tap('tick',.119,rate,pan,29);return}
+      if(id===9){tap('tock',.1,rate,pan,44);return}
+      if(id===7&&extra){tap('spark',.147,.84+x*.32,pan,181);return}
+      if(id===1||power>.74)tap('tick',.095,.775+.462*x,pan,42);
+      return;
+    }
+    if(kind==='spring'){stopMotion();tap('spring',.27+.069*power,.95+.054*x,pan,64);return}
+    if(kind!=='release')return;
+    stopMotion();
+    const key=['','catch','up','glass','pop','','drop','glass','','silver'][id];
+    if(!key)return;
+    const level=id===3?.202:id===4?.252:id===6?.222:.24;
+    tap(key,level*(.69+.43*power),id===4?.727+.618*x:rate,pan,id===6?85:28);
+    if(id===4&&x>.91)tap('spark',.088,1.25,pan,126,'happy',.054);
+  }
+  function bindGlow(stage){
+    const loc=el=>{const r=el.getBoundingClientRect();return clamp((r.left+r.width/2)/innerWidth-.5,-.46,.46)};
+    for(const el of stage.querySelectorAll('*')){
+      const tag=el.localName;
+      if(!tag.startsWith('ag-')||!el.shadowRoot)continue;
+      // 当前宿主接管点击与拖动声，保留组件的计时到点提醒。
+      el.chime=()=>{};
+      const sh=el.shadowRoot;
+      let v=0,last=0,held=false,previous=-1;
+      function motion(x,steps,type='light'){
+        const t=performance.now(),dt=t-last;
+        if(dt>0&&dt<165)glide(type,x,(x-v)*1000/Math.max(6,dt));
+        const k=Math.round(x*steps);
+        if(k!==previous&&dt<215)tap('tick',.104,.87+.33*x,(x-.5)*.8,38,'glass-trim');
+        previous=k;v=x;last=t;
+      }
+      const getValue=()=>tag==='ag-slider'||tag==='ag-progress'?el.value/100:tag==='ag-timer'?el.value/3600:
+        tag==='ag-player'?el.currentTime/(el.duration||1):0;
+      const onDown=e=>{
+        if(e.button||!e.isPrimary)return;
+        if((tag==='ag-player'||tag==='ag-slider')&&!e.composedPath().some(x=>x.type==='range'))return;
+        if(tag==='ag-timer'&&!e.composedPath().includes(el.scrub))return;
+        if(!['ag-slider','ag-progress','ag-player','ag-timer','ag-picker'].includes(tag))return;
+        held=true;v=getValue();last=performance.now();previous=-1;
+        if(tag==='ag-progress')el.shadowRoot.querySelector('.rail i').style.transition='none';
+        tap('down',.125,.98,loc(el),37);
+        function stop(ev){
+          if(e.pointerId!==ev.pointerId)return;
+          held=false;stopMotion();last=0;
+          if(tag==='ag-progress')el.shadowRoot.querySelector('.rail i').style.transition='';
+          if(ev.type==='pointerup')tap(tag==='ag-picker'?'up':'catch',.182,.941+getValue()*.113,loc(el),46);
+          for(const name of ['pointerup','pointercancel'])window.removeEventListener(name,stop,true);
+        }
+        for(const name of ['pointerup','pointercancel'])window.addEventListener(name,stop,true);
+      };
+      el.addEventListener('pointerdown',onDown,true);
+      el.addEventListener('change',e=>{
+        if(e.target!==el||!e.detail)return;
+        const p=loc(el);
+        switch(tag){
+          case 'ag-picker':tap('tock',.204,.827+el.index*.055,p,35);break;
+          case 'ag-switches':
+            if(el.items.length>1&&e.detail.index===1)setFX(el.value[1]);
+            tap(e.detail.checked?'switchOn':'switchOff',.28,1,p);break;
+          case 'ag-motifs':
+            tap('pop',.232,.865+.11*el.index,p,32);
+            tap('spark',.082,[.747,.94,1.12,1.25][el.index],p,62,'motif',.035);break;
+          case 'ag-segment':tap('detent',.196,.926+.059*el.index,p,39);break;
+          case 'ag-heart':tap(el.value?'love':'down',.281,1,p);break;
+          case 'ag-checklist':
+            if(typeof e.detail.checked==='boolean')tap(e.detail.checked?'check':'up',.241,1,p);
+            else if(e.detail.removed)tap('swipe',.092,1.59,p);
+            break;
+          case 'ag-select':tap('catch',.204,.906+el.index*.046,p);break;
+          case 'ag-calendar':tap('tock',.195,1.13,p,39);break;
+          case 'ag-timer':if(held)motion(getValue(),60,'dial');else tap('tock',.154,.94+getValue()*.26,p,47);break;
+          case 'ag-stepper':tap('tock',.211,.88+el.value*.005,p,36);break;
+        }
+      });
+      el.addEventListener('input',e=>{
+        if(e.target!==el)return;
+        if(tag==='ag-input')tap('key',.137,.93+Math.random()*.119,loc(el),42);
+        if(tag==='ag-slider'||tag==='ag-progress'){
+          if(held)motion(getValue(),tag==='ag-slider'?24:18);
+          else tap('tick',.128,.91+getValue()*.231,loc(el),45);
+        }
+      });
+      if(tag==='ag-input')el.addEventListener('submit',()=>tap('pop',.24,1.1,loc(el)));
+      if(tag==='ag-player')el.playhead.addEventListener('input',()=>motion(el.playhead.value/1000,24));
+      if(tag==='ag-export')el.addEventListener('export',()=>{
+        tap('check',.276,1,loc(el));tap('spark',.112,1.12,loc(el)+.08,0,'export',.079);
+      });
+      el.addEventListener('click',e=>{
+        const b=e.composedPath().find(o=>o.localName==='button');
+        const p=loc(el);
+        if(tag==='ag-clock'){tap('swipe',.14,1.44,p);tap('up',.158,.98,p,70,'clock',.046);return}
+        if(!b)return;
+        if(tag==='ag-calendar'&&!b.dataset.day)tap('swipe',.183,1.45,b.classList.contains('before')?-.21:.21,63);
+        if(tag==='ag-timer'&&b!==el.bellBtn)tap(el.running?'switchOn':'switchOff',.237,1,p);
+        if(tag==='ag-player')tap(b.classList.contains('play')?(el.running?'switchOn':'switchOff'):'up',.184,.996,p);
+        if(tag==='ag-select'&&b===el.toggle)tap('pop',.191,el.panel.hidden?.903:1.062,p);
+        if(tag==='ag-slider')tap(el.value?'switchOn':'switchOff',.204,1,p);
+        if(tag==='ag-export')tap('down',.163,1,p);
+        if(tag==='ag-checklist'&&b.classList.contains('drop'))tap('swipe',.135,1.321,p);
+        if(tag==='ag-checklist'&&b.classList.contains('undo'))tap('check',.222,1.02,p);
+      });
+    }
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMotion()});
+  window.addEventListener('blur',stopMotion);
+  return {supported,voices,tap,slider,glide,stopMotion,setFX,setMusic,bindGlow,open,
+    get enabled(){return enabled},get ac(){return ac},get music(){return music},
+    get outputs(){return [fxBus,musicBus]}};
+})();
+(()=>{
+// 时间以秒计。片段、完整演示和 MP4 使用相同的轨迹、音色和落点表。
+function aiChuangScore(bank,series,clips,tracks,only=0){
+  const sr=bank.rate, {sin,cos,PI,max,min,sqrt,pow,abs,exp}=Math, TAU=2*PI;
+  const base=only?clips[only-1].start:0;
+  const duration=only?clips[only-1].end-base:series?clips[clips.length-1].end:41;
+  const n=Math.round(duration*sr),blank=()=>new Float32Array(n);
+  const fx=[blank(),blank()],music=only?null:[blank(),blank()],markers=[],ducks=[];
+  let seed=12345671;
+  function rand(){seed=Math.imul(seed,1664525)+1013904223|0;return seed/2147483648}
+  const sat=x=>max(0,min(1,x)),clampPan=x=>max(-.98,min(.98,x));
+  const midi=x=>pow(2,x/12);
+  function put(bus,t,sound,level,rate=1,pan=0,len=0){
+    const pcm=bank.get(sound),start=Math.round((t-base)*sr),p=(1+clampPan(pan))*PI*.25;
+    const l=level*cos(p),r=level*sin(p),size=min((pcm.length-1)/rate,len>0?len*sr:Infinity);
+    const end=min(n,Math.floor(start+size)),edge=min(sr*.015,size*.245);
+    for(let i=max(0,start);i<end;i++){
+      const x=(i-start)*rate,j=x|0;
+      const v=(pcm[j]+(pcm[j+1]-pcm[j])*(x-j))*min(1,(end-i)/edge);
+      bus[0][i]+=v*l;bus[1][i]+=v*r;
+    }
+  }
+  function hit(t,name,gain=.42,pitch=1,pan=0,primary=true){
+    put(fx,t,name,gain*({gust:.54,wing:.65,spark:.775,thread:.67,bloom:.86,swipe:.67,slide:.75}[name]||1),pitch,pan);
+    if(primary){
+      markers.push([Math.round((t-base)*1e5)/1e5,name,Math.round(1000*gain)/1000,Math.round(100*pan)/100]);
+      if(gain>.21)ducks.push([t-base,min(.52,.13+.55*gain),.093]);
+    }
+  }
+  // 随位置、速度和运动方向改变摩擦带宽、音高、声像，保留静止段的安静。
+  function rub(t,len,values,style,gain=1,side=0){
+    const [lo,hi,body,breath,pan,grit]={
+      wave:[202,478,.045,.122,.83,.096],elastic:[177,324,.034,.079,.74,.164],
+      lens:[480,1130,.009,.086,.74,.39],mood:[254,571,.036,.054,.56,.05],
+      snap:[350,1200,.022,.108,.65,.07],temperature:[205,448,.019,.056,.58,.02],
+      daylight:[206,492,.021,.083,.52,.016],blocks:[230,355,.016,.11,.64,.34],
+      range:[528,1161,.01,.072,.86,.29],gravity:[85,254,.037,.215,.86,.49],
+      glow:[257,857,.022,.085,.71,.12],ring:[209,703,.012,.064,.45,.3]
+    }[style];
+    const start=Math.round((t-base)*sr),m=Math.round(len*sr),z=values.length-1;
+    let phase=0,amp=0,noise=0,noise2=0,old=0,env=0,v=0,vel=0,gl=0,gr=0,f=0,fr=0,texture=0;
+    const grain=style==='gravity'?1:0;
+    let reson=0,band=0,coef=0,level=0;
+    for(let j=0;j<m;j++){
+      const i=j+start;
+      if(i>=n)break;
+      if(!(j&15)){
+        const x=j/m*z,idx=x|0;v=(values[idx]+(values[idx+1]-values[idx])*(x-idx))*.001;
+        const speed=(values[min(z,idx+2)]-values[max(0,idx-1)])*.001/(3*len/z);
+        vel+=.047*(speed-vel);
+        const pos=sat(v);
+        const amount=min(1.6,abs(vel))*.68;
+        env=pow(min(1,amount),.62);
+        const light=pow(pos,.9)*.84+amount*.16;
+        const movingPitch=grain?lo+hi*amount:(lo+(hi-lo)*light)*(1+.05*Math.sign(vel));
+        f=TAU*movingPitch/sr;
+        const width=min(.92,(movingPitch*(grain?1.9:5.3))*TAU/sr);
+        fr=width/(1+width);
+        const p=(1+clampPan((pos*2-1)*pan+side*.19))*PI*.25;
+        gl=cos(p);gr=sin(p);
+        texture=1-grit*(.45+.45*cos(v*(grain?91:264)*TAU));
+        coef=2*sin(PI*(movingPitch*(style==='wave'?1.44:1.1)+320)/sr);
+        level=style==='wave'?.025:.021;
+      }
+      amp+=(env-amp)*(env>amp?.0041:.0023);
+      phase+=f*(1+.006*sin(j*.00192));
+      const raw=rand();noise+=fr*(raw-noise);noise2+=fr*.28*(noise-noise2);
+      reson+=coef*band;band+=coef*(raw-reson-.19*band);
+      const wind=((noise-noise2)*breath*1.59+level*band)*texture;
+      const tone=body*(sin(phase+.12*sin(phase*1.96))+.106*sin(phase*2)+.043*sin(phase*3));
+      const sample=(tone+wind)*amp*min(1,j/(sr*.005),(m-j)/(sr*.015))*gain;
+      if(i>=0){fx[0][i]+=sample*gl;fx[1][i]+=sample*gr}
+    }
+  }
+  function sliderSection(c,paths){
+    const t=c.start,len=c.end-t,id=c.id,cue=c.cues;
+    let seq=0;
+    for(let j=0;j<paths.length;j++)rub(t,len,paths[j],c.key,id===1?.85:.92,paths.length>1?2*j-1:0);
+    function at(tm,k=0){
+      const v=paths[k],p=sat(tm/len)*(v.length-1),i=p|0;
+      return sat((v[i]+(v[min(v.length-1,i+1)]-v[i])*(p-i))*.001)
+    }
+    function tickByPosition(steps,vol,key='tick',gap=.036){
+      for(let j=0;j<paths.length;j++){
+        const v=paths[j];let last=-1;
+        for(let i=1;i<v.length;i++){
+          const x=sat(v[i-1]/1000),y=sat(v[i]/1000),d=Math.sign(y-x);
+          if(!d||Math.floor(x*steps)===Math.floor(y*steps))continue;
+          const when=(i-1+sat(((d>0?Math.ceil(x*steps):Math.floor(x*steps))/steps-x)/(y-x)))*len/(v.length-1);
+          if(when-last<gap||cue.some(k=>abs(k-when)<.04))continue;
+          hit(t+when,key,vol*(.86+rand()*.1),.81+y*.38+rand()*.032,(y-.5)*1.5,false);
+          last=when;
+        }
+      }
+    }
+    if(id===1){
+      hit(.011,'down',.14,1.07,-.3);
+      for(const tm of [.012,.592,1.081,1.62,2.048]){
+        const y=at(tm);
+        hit(tm,'slide',.084,1.08+rand()*.07,(y-.5)*1.4,false);
+      }
+      tickByPosition(29,.054,'tick',.038);
+    }
+    if(id===2){hit(t+.27,'key',.118,.87,-.68,false);hit(t+1.18,'key',.123,1.15,.68,false)}
+    if(id===3)tickByPosition(40,.098,'tick',.021);
+    if(id===5)for(let j=1;j<cue.length;j++)hit(t+cue[j]-.068,'swipe',.22,1.91,at(cue[j])*1.3-.65,false);
+    if(id===6){hit(t+.34,'pop', .096,.87,.21,false);hit(t+.812,'drop',.12,.68,-.18,false)}
+    if(id===7){hit(t+.19,'spark',.095,.69,-.35,false);hit(t+.41,'gust',.22,.86,.1,false)}
+    if(id===8)tickByPosition(8,.167,'block',.042);
+    if(id===9)tickByPosition(17,.104,'tick',.044);
+    for(const tm of cue){
+      const x=at(tm),p=(x-.5)*1.32,when=t+tm;
+      switch(id){
+        case 1:
+          hit(when,'catch',seq<2?.458:.427,.823+.21*x,p);
+          if(seq<2)hit(when+.002,'snap',.263,1.367,p,false);
+          hit(when+.004,'pop',.083,.6+.22*x,p,false);
+          if(seq===2)hit(when,'snap',.34,1,0,false);
+          break;
+        case 2:
+          hit(when,'spring',.38,seq?.98:.85,seq?.52:-.52);
+          hit(when+.059,'catch',.228,1.18,seq?.24:-.31,false);break;
+        case 3:
+          hit(when,'glass',.283,.75+.47*x,p);break;
+        case 4:
+          hit(when,'pop',seq===0?.131:.361,.71+.47*x,p);
+          if(seq===3){hit(when+.054,'spark',.105,1.12,.44,false);hit(when+.128,'spark',.086,1.5,.57,false)}break;
+        case 5:
+          hit(when,'detent',.53,.84+.31*x,p);break;
+        case 6:
+          hit(when,'drop',seq===0?.207:.365,.73+.38*x,p);break;
+        case 7:
+          hit(when,'glass',.318,.84,.04);hit(when+.13,'spark',.147,1.253,.38,false);hit(when+.29,'spark',.086,1.677,.57,false);break;
+        case 8:
+          hit(when,'block',[.48,.493,.6][seq],[1.1,.937,.762][seq],p);
+          if(seq===2){hit(when+.012,'kick',.394,1.37,.21,false);hit(when+.047,'check',.302,1.077,.39,false);hit(when+.113,'spark',.19,1.253,.3,false)}
+          break;
+        case 9:
+          hit(when,'silver',seq===2?.363:.296,.9+x*.21,-.53);
+          hit(when+.013,'silver',.233,1.1+at(tm,1)*.046,.53,false);
+          if(seq===2)hit(when,'catch',.273,.9,0,false);break;
+        case 10:
+          hit(when,'steel',[.562,.657,.337][seq],[.94,.84,1.16][seq],p);
+          if(seq<2)hit(when+.003,'kick',.27,1.59,p*.48,false);
+          else hit(when+.106,'check',.264,1.11,.38,false);
+          break;
+      }
+      seq++;
+    }
+    if(!only&&id<10)hit(c.end-.166,'slide',id===7?.267:.154,1.17+(id%3)*.133,seq%2?.21:-.23,false);
+  }
+  function glowSection(){
+    function motion(t,dur,from,to,kind,vol){
+      const a=Array.from({length:61},(_,i)=>1000*(from+(to-from)*(.5-.5*cos(PI*i/60))));
+      rub(t,dur,a,kind,vol);
+    }
+    function rush(arr){
+      for(const [time,pan,gain=.21,rate=1] of arr)hit(time,'whoosh',gain*.58,rate*1.24,pan,false)
+    }
+    // 开场光点、收拢、绽放。第一下完整底鼓与花心同时打开。
+    hit(.026,'glass',.181,.75,-.06);hit(.09,'spark',.095,1.12,.18);
+    hit(.43,'slide',.166,.88,-.08,false);hit(.974,'love',.352,1.04);
+    hit(1.469,'snap',.453,1.068);hit(1.524,'thread',.23,1);
+    hit(1.982,'bloom',.452,.99);hit(3.096,'spark',.14,1.12,.15,false);
+    rush([[1.342,-.17,.3,.67],[3.182,.35,.273,.48],[4.84,-.39,.256,.8],[6.23,.41,.313,.8],[8.37,-.18,.268,.73],[10.42,.5,.318,.828]]);
+    hit(4.998,'up',.253,1.03,.26);
+    hit(5.471,'switchOn',.58,1.017,-.2);hit(5.923,'switchOn',.57,1.112,.35);
+    hit(6.888,'glass',.23,.77,.2);
+    motion(6.71,1.84,.95,.12,'ring',.8);
+    // 10 格分钟滚轮按平滑步进函数的反函数取样，末端逐渐放慢。
+    for(let i=0;i<10;i++){
+      const time=6.71+1.84*(.5-Math.sin(Math.asin(1-2*(i+.5)/10)/3));
+      hit(time,'tock',.283+(i===9?.14:0),1.089-i*.022,.16);
+    }
+    hit(8.545,'catch',.379,.86,.085);
+    for(let i=1;i<=24;i++){
+      const time=8.55+2.24*(.5-Math.sin(Math.asin(1-2*i/24)/3));
+      const major=(i+3)%6===0;
+      hit(time,major?'detent':'tick',major?.39:.139,.984+.14*cos(i*PI/12),-.21+.16*sin(i*PI/12),major);
+    }
+    motion(8.55,2.24,0,1,'ring',1);
+    hit(10.795,'catch',.3,1.12,-.23);hit(11.453,'down',.339,1,-.23);
+    motion(11.44,.81,.08,1,'glow',.976);
+    for(let j=1;j<=9;j++)hit(11.44+.81*(.5-sin(Math.asin(1-j/5)/3)),'tick',.124,.79+j*.056,.11*j-.56,false);
+    hit(11.776,'thread',.283,1.156,-.03,false);hit(12.25,'bloom',.377,1.11,.18);
+    hit(12.46,'gust',.345,.65,-.26,false);hit(13.74,'gust',.321,.67,.3,false);
+    rush([[14.32,-.21,.26,.91],[15.23,-.125,.204,1.15],[16.26,.26,.23,.78],[17.25,-.14,.154,1],[18.19,.24,.339,.8]]);
+    hit(15.02,'check',.408,.943,-.28);hit(15.47,'check',.406,1.06,-.24);
+    for(let i=1;i<=5;i++)hit(15.57+.75*(.5-sin(Math.asin(1-i/3)/3)),'key',.312+rand()*.044,.95+rand()*.115,-.23+.033*i);
+    hit(16.35,'pop',.44,1.19,.31);
+    hit(17.85,'check',.48,1.144,-.23);motion(17.72,.81,.61,1,'glow',1.2);
+    hit(18.508,'spark',.317,1.12,.53);
+    motion(18.23,1.51,.028,.86,'ring',1.09);
+    hit(19.73,'glass',.318,.917,.11);
+    for(let i=0;i<17;i++){
+      const tt=20.03+1.02*(.5-sin(Math.asin(1-2*(i+.5)/17)/3));
+      hit(tt,i===16?'catch':'tock',i===16?.361:.184,.8+.021*i,.09*sin(i*.5),i===16);
+    }
+    hit(21.36,'switchOn',.475,.94,.04);hit(21.385,'pop',.244,.77,.09,false);
+    rush([[21.665,.31,.271,.71],[23.18,-.37,.202,.866],[24.4,.29,.29,.69],[25.791,.08,.25,.485],[26.49,-.07,.282,.456]]);
+    hit(22.86,'up',.25,1,-.26);hit(23.302,'catch',.412,1.054,.52);
+    hit(23.686,'tick',.231,.89,.27);hit(24.172,'tick',.254,1,.19);
+    hit(24.55,'silver',.399,1.1,.21);hit(24.562,'spark',.195,.888,-.37,false);
+    hit(25.489,'pop',.318,.943,.39);
+    // 月夜留白，翼尖掠过时位置跟随蝶身沿曲线移动。
+    hit(27.32,'spark',.18,.747,-.42);hit(27.89,'spark',.122,1.119,-.216);
+    hit(28.844,'thread',.202,.85,.05);
+    hit(29.566,'gust',.23,.635,.04,false);hit(30.496,'bloom',.457,1.048,.07);
+    const E=x=>sat(x)**2*(3-2*sat(x));
+    for(let i=1;i<28;i++){
+      let tt=30+i*.254;
+      for(let k=0;k<3;k++){
+        const phase=12*tt+sin(3*tt);
+        tt-=(phase-(Math.round((phase-PI*.5)/PI)+.5)*PI)/(12+3*cos(3*tt));
+      }
+      const x=.52*sin(E((tt-31)/3.7)*TAU);
+      const prominence=E((tt-30)/.97)*(1-E((tt-36)/.89));
+      if(i%2===0)hit(tt-.073,'wing',(.126+.104*cos((tt-31.1)*1.18)**2)*prominence,.83+rand()*.137,x,false);
+    }
+    rush([[30.57,-.19,.185,.89],[31.513,.52,.31,.77],[33.129,-.59,.28,.806],[34.271,.25,.228,.759],[35.029,.17,.194,.64],[37.971,-.27,.266,.846]]);
+    hit(33.71,'love',.292,1.155,.37);hit(36.26,'glass',.323,.845,.04);
+    hit(36.898,'detent',.338,.977,.336);hit(37.459,'catch',.455,1.087,.29);hit(37.71,'love',.397,1.054,.32);
+    hit(38.44,'thread',.27,1.11,.177,false);
+    hit(39.498,'snap',.28,.965,.11);hit(39.506,'bloom',.374,.936);hit(39.632,'spark',.229,1.12,.24,false);
+  }
+  function backing(){
+    const beat=series?60/128:.5,zero=series?1.46875:2;
+    const at=(b)=>zero+b*beat;
+    const drums=(b,key,vol,tune=1,pan=0)=>put(music,at(b),key,vol,tune,pan);
+    const note=(b,key,num,gain,l,pan=0,detune=0)=>{
+      const center=key==='bass'?36:60;
+      put(music,at(b),key,gain,midi(num-center+detune),pan,l*beat);
+    };
+    // 低频先落，军鼓、闭镲和错开的短弦分句在控件的空隙里应答。
+    const chordBook=series?
+       [[38,[50,57,60,65,69]],[34,[53,57,62,65,70]],[36,[52,55,58,62,67]],[33,[52,57,61,64,69]]]:
+       [[36,[51,55,58,62,67]],[32,[51,55,60,63,67]],[39,[50,55,58,63,67]],[34,[53,58,60,62,65]],
+        [36,[51,55,60,62,67]],[32,[51,55,58,60,63]],[29,[53,56,60,63,67]],[31,[53,55,59,62,67]]];
+    const final=series?39:75;
+    for(let b=0;b<final;b++){
+      const x=b%4,bars=Math.floor(b/4),[root,ch]=chordBook[bars%chordBook.length],sec=at(b);
+      const bridge=series?(sec>=14.115&&sec<=16.81):(sec>=27&&sec<30.5);
+      const thin=!series&&(sec>11.9&&sec<15.49||sec>17.8&&sec<21.37);
+      if(bridge){
+        if(series){
+          if(x===0||x===2)drums(b,'hat',.076,.93);
+        }else{
+          if(!(b%2))note(b,'pluck',ch[(x+1)%4]+12,.137,1.55,x===0?-.3:.38);
+          if(b===51||b===53||b===55)drums(b,'rim',.063,1.05,-.29);
+        }
+        continue;
+      }
+      const baseWeight=thin?.846:1;
+      const swing=series?.018:.024;
+      const weight=series?1.035:1.245;
+      drums(b,'kick',weight*baseWeight*(x===0?.51:.421),series?1.032:.943);
+      if(x%2){
+        drums(b+.004,'clap',baseWeight*(series?.347:.34),1.03+.033*rand(),-.054);
+        drums(b+.019,'rim',.123*baseWeight,.733,.146);
+      }
+      if(b>0&&x===3&&bars%2===0)drums(b+.77,'kick',baseWeight*.18,1.093);
+      drums(b+.5+swing,'openHat',baseWeight*((series?.161:.139)+rand()*.021),.97+rand()*.097,x%2?.32:-.27);
+      if(!thin){
+        drums(b+.012,'hat',.075+rand()*.012,1.01,x%2?-.23:.24);
+        if((x===3||bars%2===1)&&b>0)drums(b+.75+swing,'hat',.057,1.13,-.294);
+        if(x===1&&bars%2===1)drums(b+.75+swing,'rim',.091,1.135,.33);
+      }
+      const rootNote=root;
+      if(x===0||x===2)note(b+.022,'bass',rootNote,(series?.353:.422)*baseWeight,x===2?.42:.55);
+      note(b+.506,'bass',rootNote+(x===3?7:x===1&&bars%2?12:0),(series?.376:.461)*baseWeight,.378);
+      if(!thin&&x===3)note(b+.781,'bass',rootNote+12,.19,.16);
+      if(!series){
+        if(!thin||x===1){
+          const when=b+[.749,.24,.46,.243][x]+swing;
+          const which=(x+bars)%3;
+          for(let k=0;k<3;k++){
+            const pitch=ch[(k+which)%5]+(k===2&&x===1?12:0);
+            note(when+.008*k,'pluck',pitch,baseWeight*[.158,.145,.147][k],x===2?.48:.34,[-.35,.253,.033][k]);
+          }
+        }
+        if(!thin&&(x===0||x===3)){
+          const ix=bars%2===0?3:4;
+          note(b+(x===0?.01:.52),'reed',ch[ix]+(x===3?-5:0),.176,x===0?.463:.285,.18);
+        }
+      }else{
+        // 明亮短铜管、弹性低音，积木和钢球的强落点留给音效。
+        if(b<35){
+          const motif=[1,3,2,0,2,3,4,2,1,3,1,2,4,3,0,1];
+          const idx=motif[b%16],when=b+[.125,.025,.25,.056][x];
+          note(when,'reed',ch[idx]+(idx<2?12:0),.237,x%2?.46:.655,.171);
+          note(when+.006,'reed',ch[0],.127,.298,-.196,.038);
+          if(x===0||x===2)note(b+.66,'pluck',ch[(idx+1)%5]+12,.166,.222,-.375);
+          if(x===1||x===3)note(b+.51,'pluck',ch[2],.121,.279,.24);
+        }
+      }
+      if(x===0){
+        for(let k=0;k<3;k++)note(b+.012*k,'pad',ch[k],thin?.032:.054,3.94,[-.58,.47,-.075][k]);
+      }
+    }
+    if(!series){
+      [0,1.01,1.52,2.44].forEach((b,i)=>note(-4+b,'pluck',[67,63,60,55][i],.105,.64,.19*cos(3*i)));
+      for(let j=0;j<3;j++)note(-4,'pad',[51,55,60][j],.036,3.84,(j-1)*.42);
+      [60,63,67,70].forEach((k,i)=>note(50+i*.054,'pad',k,.048,6.6,(i-1.5)*.32));
+      note(-3.92,'bass',36,.086,1.16);
+      note(-2.05,'bass',32,.088,1);
+      note(50.03,'bass',32,.162,1.86);note(52.01,'bass',34,.13,1.6);
+      note(53.98,'bass',36,.15,1.76);note(55.96,'bass',31,.142,1.09);
+      [0,1.25,2.51,3.75].forEach((d,i)=>note(50+d,'pluck',[67,70,75,74][i],.099,1.2,.28*cos(3*i)));
+      drums(57,'kick',.5,.925);drums(75,'kick',.493,.95);
+      [48,55,60,63,67,74].forEach((k,i)=>note(75+i*.011,'pluck',k,.114,2.3,.36*cos(i*3)));
+    }else{
+      [0,1,2,3].forEach(k=>note(28.5+k*.246,'pluck',chordBook[0][1][k],.12,.3,.2*cos(3*k)));
+      note(28.1,'bass',33,.247,.58);
+      for(let k=0;k<6;k++)drums(29.28+k*.232,'hat',.042+.017*k,.92+.04*k,(k%2?-.25:.25));
+      drums(31,'kick',.485,.983);note(31.04,'bass',33,.29,.67);
+      drums(38.018,'rim',.13,.79);note(38,'bass',38,.3,.73);
+      note(38,'pluck',62,.157,.68,.135);note(38,'pluck',69,.143,.68,-.16);
+    }
+  }
+  // 少量交叉早反射，保留干声的攻击。让配乐在每个具体动作周围短时退让。
+  function room(bus,amount){
+    const [l,r]=bus;
+    for(const [ms,g,cut] of [[17,.66,.46],[33,.51,.39],[54,.42,.34],[91,.34,.28],[139,.27,.26],[221,.18,.25]]){
+      const dl=Math.floor(sr*ms*.001),dr=dl+Math.round(.0067*sr),send=amount*g;
+      let a=0,b=0;
+      for(let i=dr;i<n;i++){a+=(r[i-dl]-a)*cut;b+=(l[i-dr]-b)*cut;l[i]+=a*send;r[i]+=b*send}
+    }
+  }
+  function mix(){
+    room(fx,only?.061:.157);
+    const duck=blank();
+    if(music){
+      room(music,.187);
+      for(const [t,g,len] of ducks){
+        const k=Math.round(t*sr);
+        for(let i=max(0,k-1100);i<min(n,k+len*4*sr);i++){
+          const u=i-k,f=u<0?1+u/1100:exp(-u/(len*sr));
+          duck[i]=max(duck[i],g*f);
+        }
+      }
+    }
+    const fade=only?.018:.145,head=only?.003:.007;
+    let peak=0;
+    for(let i=0;i<n;i++){
+      const e=sat(i/(sr*head))*sat((n-1-i)/(sr*fade));
+      let m=e*(1-duck[i])*(series?.87:.861);
+      for(let c=0;c<2;c++){
+        fx[c][i]*=e*.97;
+        if(music)music[c][i]*=m;
+        peak=max(peak,abs(fx[c][i]),music?abs(music[c][i]):0,abs(fx[c][i]+(music?music[c][i]:0)));
+      }
+    }
+    // 对合成后的真峰值留余量，左右声道和两条分轨保持同一增益。
+    const volume=only?1.19:series?1.535:1.46;
+    const need=blank();
+    let env=0;
+    for(let j=n-1;j>=0;j--){
+      const l=fx[0][j],r=fx[1][j],a=music?music[0][j]:0,b=music?music[1][j]:0;
+      const top=max(abs(l+a),abs(r+b),abs(l),abs(r),abs(a),abs(b))*volume;
+      const over=max(0,(top-.677)),tgt=over>.001?(1-(.677+.145*(1-exp(-over/.145)))/top):0;
+      env=max(tgt,env*.994);need[j]=env;
+    }
+    for(let j=0,g=0;j<n;j++){
+      g=max(need[j],g*.99928);
+      const val=volume*(1-g);
+      fx[0][j]*=val;fx[1][j]*=val;
+      if(music){music[0][j]*=val;music[1][j]*=val}
+    }
+    return volume;
+  }
+  if(series){for(const c of clips)if(!only||only===c.id)sliderSection(c,tracks[c.id-1])}
+  else glowSection();
+  if(!only)backing();
+  const gain=mix();
+  return {rate:sr,fx,music,duration,gain,markers:markers.sort((a,b)=>a[0]-b[0])};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports=aiChuangScore;
+// 在 Worker 上计算双声道分轨。演示以声卡播放时钟为主，跳转会废弃之前的播放请求。
+function makeTransport(clips,tracks){
+  const audio=AiChuangAudio,bank=audio.voices;
+  const renders=new Map(),ready=new Map(),pending=new Map();
+  let worker=null,job=0,live=null;
+  const calc=id=>aiChuangScore(bank,id===-1?0:1,clips,tracks,id>0?id:0);
+  function background(){
+    if(!window.Worker)return;
+    const code=[aiChuangVoices.toString(),aiChuangScore.toString(),
+      'const bank=aiChuangVoices(44100);let clips,tracks;',
+      'onmessage=e=>{const {id}=e.data;if(e.data.clips){clips=e.data.clips;tracks=e.data.tracks;return;}',
+      'const r=aiChuangScore(bank,id===-1?0:1,clips,tracks,id>0?id:0);',
+      'postMessage({id,r},[...r.fx,...(r.music||[])].map(x=>x.buffer));}'].join('\n');
+    const url=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
+    try{
+      worker=new Worker(url);
+      worker.onmessage=({data:{r,id}})=>{const done=pending.get(id);pending.delete(id);done?.(r)};
+      worker.onerror=e=>{
+        e.preventDefault();worker?.terminate();worker=null;
+        for(const [id,done] of pending)done(calc(id));
+        pending.clear();
+      };
+      worker.postMessage({clips,tracks});
+    }catch{worker=null}
+    // WebKit 可能延后读取 Worker 脚本。待它开始工作后再释放临时地址。
+    finally{setTimeout(()=>URL.revokeObjectURL(url),8000)}
+  }
+  if(audio.supported)background();
+  function warm(id){
+    if(!audio.supported)return Promise.resolve(null);
+    if(!renders.has(id)){
+      renders.set(id,new Promise(resolve=>{
+        if(worker){pending.set(id,resolve);worker.postMessage({id})}
+        else setTimeout(()=>resolve(calc(id)),0);
+      }));
+    }
+    return renders.get(id);
+  }
+  function makeBuffers(id,render){
+    if(!ready.has(id)){
+      const data=[render.fx,render.music].filter(Boolean).map(pair=>{
+        const ab=audio.ac.createBuffer(2,pair[0].length,render.rate);
+        ab.getChannelData(0).set(pair[0]);ab.getChannelData(1).set(pair[1]);return ab;
+      });
+      ready.set(id,data);
+      // 渲染后的数据已有声卡缓冲副本，释放 Worker 结果中的 PCM。
+      render.fx=render.music=null;
+    }
+    return ready.get(id);
+  }
+  function halt(){
+    job++;
+    if(!live)return;
+    const rec=live;live=null;
+    if(!rec.nodes.length)return;
+    const c=audio.ac,t=c.currentTime;
+    for(const [source,mix] of rec.nodes){
+      mix.gain.cancelScheduledValues(t);mix.gain.setTargetAtTime(0,t,.003);
+      try{source.stop(t+.029)}catch{}
+    }
+  }
+  function audibleTime(c){
+    const stamp=c.getOutputTimestamp?.();
+    if(stamp&&stamp.performanceTime>0&&stamp.contextTime>0){
+      const elapsed=Math.min(.079,Math.max(0,(performance.now()-stamp.performanceTime)*.001));
+      return Math.min(c.currentTime,stamp.contextTime+elapsed);
+    }
+    return c.currentTime-(c.outputLatency||c.baseLatency||0);
+  }
+  function position(){
+    if(!live)return 0;
+    const {start,offset,duration,rate,loop}=live;
+    if(live.wait)return offset;
+    const clock=live.nodes.length?audibleTime(audio.ac):performance.now()*.001;
+    let sec=Math.max(0,clock-start)*rate;
+    if(live.nodes.length&&audio.ac.state!=='running'&&performance.now()-live.wall>340){
+      // 系统拒绝音频时仍可静音观看，避免等候声卡导致画面停住。
+      const [id,cursor]=[live.id,live.last];startAt(id,cursor,loop,rate,true);return cursor;
+    }
+    const unwrapped=Math.max(live.total,offset+sec);
+    live.total=unwrapped;live.last=loop?unwrapped%duration:Math.min(duration,unwrapped);
+    return live.last;
+  }
+  function startAt(id,offset=0,loop=false,rate=1,silent=false){
+    halt();audio.stopMotion();
+    const duration=id===-1?41:id===0?clips.at(-1).end:clips[id-1].end-clips[id-1].start;
+    const me=job,rec=live={id,duration,offset,rate,loop,last:offset,total:offset,nodes:[],wait:true};
+    if(!audio.ac||silent){rec.start=performance.now()*.001;rec.wait=false;return}
+    warm(id).then(data=>{
+      if(me!==job||live!==rec)return;
+      const c=audio.ac,ab=makeBuffers(id,data);
+      rec.start=c.currentTime+.012;rec.wall=performance.now();
+      for(const [i,b] of ab.entries()){
+        const source=c.createBufferSource();source.buffer=b;source.loop=loop;source.playbackRate.value=rate;
+        const level=c.createGain();source.connect(level);level.connect(audio.outputs[i]);
+        level.gain.setValueAtTime(offset>.001?0:1,rec.start);
+        level.gain.linearRampToValueAtTime(1,rec.start+.007);
+        source.onended=()=>{source.disconnect();level.disconnect()};
+        source.start(rec.start,Math.min(offset,b.duration-.0001));rec.nodes.push([source,level]);
+      }
+      rec.wait=false;
+    });
+  }
+  function resync(){
+    if(!live||live.nodes.length||live.wait||!audio.ac)return;
+    const {id,loop,rate}=live;startAt(id,position(),loop,rate);
+  }
+  return {warm,position,startAt,halt,resync,get playing(){return !!live},get ready(){return !!live&&!live.wait}};
+}
+const clips=[
+  {
+    "id": 1,
+    "key": "wave",
+    "name": "音浪滑块",
+    "help": "拖过蓝色音浪，听滑钮在不同位置停靠。",
+    "start": 0.0,
+    "end": 2.875,
+    "fps": 60,
+    "speed": 1,
+    "cues": [
+      0.51,
+      1.01,
+      1.46875,
+      1.9375,
+      2.40625
+    ]
+  },
+  {
+    "id": 2,
+    "key": "elastic",
+    "name": "橡皮筋",
+    "help": "拉过任一端点再松手，看橡皮筋弹回。",
+    "start": 2.875,
+    "end": 4.75,
+    "fps": 60,
+    "speed": 1,
+    "cues": [
+      0.4875,
+      1.3875
+    ]
+  },
+  {
+    "id": 3,
+    "key": "lens",
+    "name": "玻璃刻度",
+    "help": "移动玻璃镜片，放大下方的刻度。",
+    "start": 4.75,
+    "end": 6.625,
+    "fps": 60,
+    "speed": 1,
+    "cues": [
+      0.6375,
+      1.125,
+      1.65
+    ]
+  },
+  {
+    "id": 4,
+    "key": "mood",
+    "name": "心情滑块",
+    "help": "从左往右拖，把皱眉变成笑脸。",
+    "start": 6.625,
+    "end": 8.5,
+    "fps": 60,
+    "speed": 1,
+    "cues": [
+      0.0525,
+      0.525,
+      0.975,
+      1.5
+    ]
+  },
+  {
+    "id": 5,
+    "key": "snap",
+    "name": "磁吸档位",
+    "help": "拨动握柄，在五个倍速档之间切换。",
+    "start": 8.5,
+    "end": 10.375,
+    "fps": 60,
+    "speed": 1,
+    "cues": [
+      0.0075,
+      0.2558689,
+      0.5933689,
+      0.9683689,
+      1.2683689,
+      1.5308689
+    ]
+  },
+  {
+    "id": 6,
+    "key": "temperature",
+    "name": "水滴调温",
+    "help": "左右换向，让水滴里的温度跟着变。",
+    "start": 10.375,
+    "end": 12.25,
+    "fps": 60,
+    "speed": 1,
+    "cues": [
+      0.0225,
+      0.5625,
+      1.05,
+      1.5
+    ]
+  },
+  {
+    "id": 7,
+    "key": "daylight",
+    "name": "日夜调光",
+    "help": "向右拖出日光，向左拖回月夜。",
+    "start": 12.25,
+    "end": 14.125,
+    "fps": 60,
+    "speed": 1,
+    "cues": [
+      0.815625
+    ]
+  },
+  {
+    "id": 8,
+    "key": "blocks",
+    "name": "积木撞击",
+    "help": "推到最右端，撞出绿色的满格标记。",
+    "start": 14.125,
+    "end": 16.0,
+    "fps": 60,
+    "speed": 1,
+    "cues": [
+      0.525,
+      0.825,
+      1.125
+    ]
+  },
+  {
+    "id": 9,
+    "key": "range",
+    "name": "双头滑块",
+    "help": "分别拖动两个银环，设定价格区间。",
+    "start": 16.0,
+    "end": 17.875,
+    "fps": 60,
+    "speed": 1,
+    "cues": [
+      0.0,
+      0.5625,
+      1.05,
+      1.5375
+    ]
+  },
+  {
+    "id": 10,
+    "key": "gravity",
+    "name": "重力滑块",
+    "help": "点一下轨道两端，看钢球滚动和回弹。",
+    "start": 17.875,
+    "end": 19.75,
+    "fps": 60,
+    "speed": 1,
+    "cues": [
+      0.3,
+      1.0875,
+      1.2838495
+    ]
+  }
+];
+const tracks=[
+[[270,270,271,274,279,285,293,303,314,326,339,354,369,385,402,420,439,457,477,496,516,536,556,575,595,614,633,651,669,686,702,717,731,744,756,767,776,784,790,794,796,799,808,812,811,808,803,798,794,788,781,773,762,749,734,716,696,674,650,625,599,573,545,518,491,463,436,409,382,356,332,308,286,265,246,229,214,202,192,185,181,177,167,162,163,167,173,179,188,199,212,227,244,265,288,314,344,375,408,442,477,512,548,583,618,653,686,719,750,779,806,831,853,872,888,900,909,913,922,932,935,933,927,920,914,909,907,907,909,911,913,910,901,887,868,845,819,790,759,727,693,658,623,587,552,517,484,452,422,395,371,350,333,321,313,310,299,293,293,297,302,308,312,315,316,318,322,330,340,355,372,392,415,439,464,491,518,546,573,601,629,656,683,708,732,755,776,794,811,824,834,842,846,852,859,862,860,856,850,846,843,841,841,842,844,845,847,847,848,847,847,846,846,846,845,845,846,846,846,846,846,846,846,846,846,846,846,846,846,846,846]],
+[[270,270,270,269,261,247,227,203,174,142,108,71,33,-6,-44,-81,-117,-151,-181,-208,-230,-247,-258,-262,-262,-263,-263,-265,-266,-267,-269,-271,-272,-274,-275,-277,-278,-279,-279,-280,-200,-90,37,167,289,394,476,533,564,571,558,529,489,444,398,355,319,290,271,260,258,263,274,288,304,321,336,348,358,365,368,369,367,371,382,399,423,452,486,524,566,610,658,707,757,808,859,910,959,1007,1052,1095,1134,1169,1199,1224,1243,1256,1262,1262,1263,1265,1268,1271,1274,1278,1281,1284,1287,1289,1291,1291,1237,1159,1069,976,887,810,750,707,683,677,686,707,737,771,805,838,867,889,904,913,915,911,903,892,879,866,854,843,835,829,826,826,827,831,835,840,844,849,853]],
+[[140,141,143,146,151,157,164,173,182,193,204,216,230,244,258,274,289,306,323,340,358,376,395,413,432,451,469,488,507,525,544,562,580,597,614,631,646,662,676,690,704,716,727,738,747,756,763,769,774,777,779,780,780,780,779,778,776,773,768,763,755,746,735,722,706,687,666,642,614,583,549,511,477,446,418,394,373,354,338,325,314,305,297,292,287,284,282,281,280,280,280,280,280,281,282,284,287,291,296,303,311,322,334,349,366,386,408,434,463,495,531,570,609,645,677,706,732,754,774,791,806,818,829,837,844,849,853,856,858,859,860,860,860,860,860,860,860,860,860,860,860,860,860,860,860,860,860,860,860,860,860]],
+[[62,62,62,62,62,62,66,72,82,94,109,126,146,167,191,216,243,271,300,330,361,392,424,456,489,521,552,584,614,644,672,700,726,750,773,793,812,828,841,852,860,865,867,867,867,867,867,867,864,856,845,829,810,789,764,737,707,676,643,608,573,537,500,464,427,391,356,322,289,258,229,202,178,157,138,124,113,106,104,104,104,104,104,104,104,104,105,109,117,128,143,162,183,207,233,261,292,324,357,392,427,463,500,537,573,610,646,681,715,748,779,808,835,861,883,903,919,933,943,949,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951,951]],
+[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,111,233,328,401,453,489,509,519,520,516,509,503,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,611,733,828,901,953,989,1009,1019,1020,1016,1009,1003,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,834,651,507,398,320,267,236,222,220,226,237,246,250,250,250,250,250,250,250,250,250,250,250,250,361,483,578,651,703,739,759,769,770,766,759,753,750,750,750,750,750,750,750,750,750,805,866,914,951,977,994,1005,1009,1010,1008,1004,1001,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000]],
+[[100,100,100,101,102,104,107,111,117,124,133,144,158,173,192,213,237,264,295,329,367,409,455,505,551,593,631,665,696,723,747,768,787,802,816,827,836,843,849,853,856,858,859,860,860,860,860,860,859,857,855,851,845,838,829,817,803,785,765,742,714,683,648,608,564,516,472,432,397,366,338,315,295,277,263,251,242,235,229,225,223,221,220,220,220,220,220,222,224,227,233,240,250,262,278,298,321,348,380,417,459,506,560,614,661,703,740,772,799,822,842,857,870,880,887,893,896,898,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900]],
+[[65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,66,67,68,71,73,76,80,84,89,94,100,106,112,119,126,134,142,150,159,168,177,187,196,207,217,228,239,250,262,273,285,297,310,322,335,348,361,374,387,400,413,427,440,454,467,481,494,508,521,535,549,562,575,589,602,615,628,641,654,667,679,692,704,716,728,739,751,762,773,783,793,804,813,823,832,841,849,857,865,872,879,886,892,898,903,908,912,916,921,937,950,961,968,973,974,973,970,965,959,952,944,937,930,924,918,914,911,909,908,908,910,912,914,917,921,924,928,931,933,935,937,938,939,939,938,937,936,935,933,932,930,929,927]],
+[[180,225,267,308,346,382,417,450,480,510,537,563,587,609,630,650,668,685,701,715,728,740,751,761,770,778,785,791,796,801,805,809,811,814,816,817,818,819,819,820,820,820,820,820,819,816,811,803,791,774,752,723,687,643,590,537,493,457,428,406,389,377,369,364,361,360,360,360,360,361,363,366,370,376,384,394,406,422,440,462,487,516,550,587,630,678,730,789,853,923,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000]],
+[[140,140,140,140,140,140,139,139,139,138,137,136,135,134,133,131,129,127,125,122,119,116,112,108,104,101,98,95,93,91,89,87,86,85,84,83,82,81,81,81,80,80,80,80,80,80,80,80,81,81,83,84,87,90,95,100,107,115,124,136,148,163,179,198,219,241,262,281,297,312,324,336,345,353,360,365,370,373,376,377,379,379,380,380,380,380,380,380,380,379,379,378,377,375,373,371,368,365,361,357,352,347,341,334,326,319,313,308,303,299,295,292,289,287,285,283,282,281,281,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280],[600,600,600,600,601,602,603,605,607,610,614,619,624,631,639,647,658,669,682,696,712,730,750,770,790,808,824,838,851,862,873,881,889,896,901,906,910,913,915,917,918,919,920,920,920,920,920,920,919,919,917,916,913,910,905,900,893,885,876,864,852,837,821,802,781,759,738,719,703,688,676,664,655,647,640,635,630,627,624,623,621,621,620,620,620,620,620,620,621,622,624,626,629,633,638,643,650,659,668,679,692,706,722,740,760,778,794,808,821,832,841,850,857,862,867,871,874,876,878,879,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880,880]],
+[[240,240,240,240,239,238,236,234,231,227,223,217,210,202,192,181,169,155,139,121,101,79,55,29,0,28,50,65,74,77,75,70,61,51,41,33,27,23,23,38,53,66,78,87,94,100,105,109,113,117,119,120,121,123,126,131,137,144,153,163,175,188,202,218,235,253,273,294,316,340,365,392,419,449,479,511,544,579,615,652,691,731,773,815,859,905,952,1000,978,961,947,939,934,933,935,939,946,953,962,971,980,988,995,998,993,989,985,983,982,982,983,984,986,988,991,993,995,997,999,999,998,997,996,996,995,995,996,996,997,997,998,998,999,999,1000,1000,999,999,999,999,999,999,999,999,999,999,999,1000,1000,1000,1000]]
+];
+const transport=makeTransport(clips,tracks);
+// 角标位于画布外层，暂停、拖动进度及控制栏淡出时都不会被清屏。
+function aiChuangMark(box){
+  const mark=document.createElement('div');
+  mark.className='videoMark';mark.setAttribute('aria-hidden','true');
+  const source=document.getElementById('logo');
+  const rosette=source?source.innerHTML:Array.from({length:15},(_,i)=>
+    '<ellipse cx="0" cy="-6.9" rx="7.65" ry="12.85" fill="none" stroke="currentColor" stroke-width="1.35" transform="rotate('+24*i+')"/>').join('');
+  mark.innerHTML='<svg viewBox="-21 -21 42 42">'+rosette+'</svg>AI闯';
+  box.appendChild(mark);
+  let previous;
+  return {
+    get node(){return mark},
+    tone(id=0,v=0){
+      const paper=id!==0&&![3,5,9].includes(id)&&(id!==7||v>=.52);
+      if(previous!==paper){mark.classList.toggle('onPaper',paper);previous=paper}
+    }
+  };
+}
+// 单件滑块沿同一条时间线循环，本页只合成当前控件的音效。
+const cfg=window.SLIDER_DEMO,kit=XiaxiaSliders[cfg.key],audio=AiChuangAudio;
+const $=id=>document.getElementById(id);
+const canvas=$('stage'),seek=$('time'),len=cfg.end-cfg.start,speed=Math.max(.05,Math.min(4,+cfg.speed||1));
+const videoMark=aiChuangMark($('stageWrap'));
+const query=new URLSearchParams(location.search);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(query.get('set')==='1')document.body.classList.add('collection');
+let pos=0,sample,frame=0,running=false;
+seek.max=len;
+transport.warm(cfg.id);
+const player=kit.mount(canvas,{
+  active:false,onSound:(...args)=>audio.slider(cfg.id,...args),
+  onInput:reading,
+  onActivate(){
+    halt();
+    if(sample!==undefined)player.reset(sample);
+    setControls();reading();
+  }
+});
+// 直接进入手动模式时，第一次操作也应更新扬声器的显示状态。
+for(const name of ['pointerdown','keydown'])document.addEventListener(name,e=>{
+  if(player.active&&e.target!==$('sound'))setControls();
+},true);
+function reading(){
+  $('value').value=player.description;canvas.dataset.value=JSON.stringify(player.value);
+}
+function setControls(){
+  const active=player.active;videoMark.node.hidden=active;
+  $('mode').setAttribute('aria-pressed',active);$('mode').textContent=active?'切回演示':'自己操作';
+  $('restart').textContent=active?'复位':'重播';
+  $('timeline').hidden=active;$('actions').hidden=!active;
+  $('status').textContent=active?(cfg.id===9?'按 Tab 切换上下限，方向键调节。':'方向键微调，Home 和 End 直达两端。'):cfg.help;
+  $('status').hidden=active&&matchMedia('(pointer: coarse)').matches;
+  $('play').textContent=running?'暂停':'播放';
+  $('play').setAttribute('aria-label',running?'暂停演示':'播放演示');
+  const on=audio.enabled&&!!audio.ac;
+  $('sound').textContent=audio.supported?(on?'关闭声音':'开启声音'):'音效不可用';
+  $('sound').disabled=!audio.supported;$('sound').setAttribute('aria-pressed',on);
+}
+function halt(){running=false;cancelAnimationFrame(frame);frame=0;transport.halt();audio.stopMotion()}
+function paint(){
+  sample=kit.demo(canvas,pos/len);videoMark.tone(cfg.id,sample);
+  seek.value=String(pos);$('readout').value=pos.toFixed(2)+'s';
+}
+function tick(){
+  if(!running||player.active||document.hidden)return;
+  pos=transport.position();paint();frame=requestAnimationFrame(tick);
+}
+function start(reset){
+  halt();player.pause();delete canvas.dataset.value;
+  if(reset||pos>=len)pos=0;
+  running=true;transport.startAt(cfg.id,pos,true,speed);setControls();tick();
+}
+$('mode').onclick=()=>{if(player.active)start(true);else player.activate()};
+$('restart').onclick=()=>{
+  if(player.active){audio.stopMotion();player.reset();reading();audio.tap('up',.185)}
+  else start(true);
+};
+$('play').onclick=()=>{if(running){halt();setControls()}else start(false)};
+seek.oninput=()=>{halt();pos=+seek.value;paint();setControls()};
+$('sound').onclick=()=>{
+  const on=$('sound').getAttribute('aria-pressed')!=='true';
+  audio.open();audio.setFX(on);
+  if(on){if(running)transport.resync();else audio.tap('switchOn',.215)}
+  setControls();
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){halt();setControls()}});
+const ro=new ResizeObserver(()=>{
+  const w=Math.min(1600,Math.max(480,Math.round(canvas.clientWidth*(devicePixelRatio||1)/4)*4));
+  if(canvas.width===w)return;
+  canvas.width=w;canvas.height=w*.75;
+  if(player.active)player.draw();else paint();
+});
+ro.observe(canvas);
+if(query.get('mode')==='live'||(reduced&&query.get('mode')!=='demo'))player.activate();
+else start(true);
+})();</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+[
+  [
+    "01-地区选择",
+    "<ag-picker style=\"width:min(100%,410px)\" value=\"Poland\" drag></ag-picker>"
+  ],
+  [
+    "02-亮度滑杆",
+    "<ag-slider style=\"width:min(100%,360px)\" value=\"72\"></ag-slider>"
+  ],
+  [
+    "03-双行开关",
+    "<ag-switches style=\"width:min(100%,360px)\" value=\"1|0\"></ag-switches>"
+  ],
+  [
+    "04-光丝播放器",
+    "<ag-player style=\"width:min(100%,370px)\" value=\"flower\"></ag-player>"
+  ],
+  [
+    "05-图案切换",
+    "<ag-motifs style=\"width:min(100%,360px)\" value=\"flower\"></ag-motifs>"
+  ],
+  [
+    "06-月历",
+    "<ag-calendar style=\"width:min(100%,360px)\"></ag-calendar>"
+  ],
+  [
+    "07-比例选择",
+    "<ag-segment style=\"width:min(100%,360px)\" value=\"4:3\"></ag-segment>"
+  ],
+  [
+    "08-壁纸导出",
+    "<ag-export style=\"width:min(100%,238px)\" motif=\"butterfly\" ratio=\"4:3\"></ag-export>"
+  ],
+  [
+    "09-喜欢",
+    "<ag-heart style=\"width:min(100%,90px)\" value=\"false\"></ag-heart>"
+  ],
+  [
+    "10-文字输入",
+    "<ag-input style=\"width:min(100%,360px)\"></ag-input>"
+  ],
+  [
+    "11-待办清单",
+    "<ag-checklist style=\"width:min(100%,360px)\" value=\"1|0|0|0\" items=\"[&quot;整理灵感板&quot;,&quot;画一组图标&quot;,&quot;试录开场&quot;,&quot;给短片配乐&quot;]\"></ag-checklist>"
+  ],
+  [
+    "12-进度条",
+    "<ag-progress style=\"width:min(100%,360px)\" value=\"25\"></ag-progress>"
+  ],
+  [
+    "13-环形计时器",
+    "<ag-timer style=\"width:min(100%,360px)\" value=\"1500\"></ag-timer>"
+  ],
+  [
+    "14-数字步进器",
+    "<ag-stepper style=\"width:min(100%,360px)\" value=\"25\"></ag-stepper>"
+  ],
+  [
+    "15-世界时钟",
+    "<ag-clock style=\"width:min(100%,360px)\" value=\"Europe/Warsaw\"></ag-clock>"
+  ],
+  [
+    "16-下拉选择",
+    "<ag-select style=\"width:min(100%,360px)\" value=\"Poland\"></ag-select>"
+  ]
+]

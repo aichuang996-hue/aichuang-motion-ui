@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI闯 · {{name}} · 10种滑块UI · 夏夏的AI灵感</title>
+<style>{{style}}</style>
+</head>
+<body class="{{theme}}">
+<main>
+  <header><h1>{{name}}</h1><span>10种滑块UI　/　夏夏的AI灵感</span></header>
+  <div class="stage" id="stageWrap">
+    <canvas id="stage" width="1440" height="1080" aria-describedby="status">{{help}}</canvas>
+  </div>
+  <fieldset id="panel" aria-label="演示和操作">
+    <button type="button" id="mode" aria-pressed="false">自己操作</button>
+    <button type="button" id="restart">重播</button>
+    <button type="button" id="sound" aria-pressed="false">开启声音</button>
+    <div id="timeline">
+      <button type="button" id="play" aria-label="暂停演示">暂停</button>
+      <input type="range" id="time" min="0" max="2" step=".001" aria-label="演示时间">
+      <output id="readout" for="time" aria-live="off"></output>
+    </div>
+    <div id="actions" hidden><span>{{help}}</span><output id="value" aria-live="off"></output></div>
+  </fieldset>
+  <p id="status">{{help}}</p>
+</main>
+<script>{{bundle}}</script>
+</body>
+</html>
